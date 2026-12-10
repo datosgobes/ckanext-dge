@@ -185,13 +185,15 @@ class DgePlugin(plugins.SingletonPlugin, DefaultTranslation):
             return facets_dict
         lang_code = toolkit.request.environ['CKAN_LANG']
         facets_dict.clear()
-        facets_dict['is_hvd'] = plugins.toolkit._('High-Value Dataset')
-        facets_dict['theme_id'] = plugins.toolkit._('Category')
+        facets_dict['access_type'] = plugins.toolkit._('Access type')
+        facets_dict['is_hvd'] = plugins.toolkit._('High-Value Datasets (HVD)')
+        facets_dict['theme_id'] = plugins.toolkit._('Sector')
         facets_dict['res_format_label'] = plugins.toolkit._('Format')
-        facets_dict['publisher_display_name'] = plugins.toolkit._('Publisher')
-        facets_dict['administration_level'] = plugins.toolkit._('Administration level')
         facets_dict['frequency_label'] = plugins.toolkit._('Update frequency')
-        tag_key = 'tags_' + lang_code
+        facets_dict['administration_level'] = plugins.toolkit._('Administration level')
+        facets_dict['publisher_display_name'] = plugins.toolkit._('Publisher')
+        facets_dict['author_display_name'] = plugins.toolkit._('Author')
+        tag_key = f'tags_{lang_code}'
         facets_dict[tag_key] = plugins.toolkit._('Tag')
 
         return self._facets(facets_dict)
@@ -256,8 +258,10 @@ class DgePlugin(plugins.SingletonPlugin, DefaultTranslation):
             'dge_sparql_yasgui_doc_url': helpers.dge_sparql_yasgui_doc_url,
             'dge_harvest_frequencies': helpers.dge_harvest_frequencies,
             'dge_get_facet_items_dict': helpers.dge_get_facet_items_dict,
+            'dge_get_facet_items_dict_ordered': helpers.dge_get_facet_items_dict_ordered,
             'dge_get_show_sort_facet': helpers.dge_get_show_sort_facet,
             'dge_default_facet_sort_by_facet': helpers.dge_default_facet_sort_by_facet,
+            'dge_default_facet_sort_order_facet': helpers.dge_default_facet_sort_order_facet,
             'dge_add_additional_facet_fields': helpers.dge_add_additional_facet_fields,
             'dge_tag_link': helpers.dge_tag_link,
             'dge_searched_facet_item_filter': helpers.dge_searched_facet_item_filter,
@@ -299,6 +303,13 @@ class DgePlugin(plugins.SingletonPlugin, DefaultTranslation):
             'dge_has_dataset_technical_sheet_info': helpers.dge_has_dataset_technical_sheet_info,
             'dge_has_package_contact_info': helpers.dge_has_package_contact_info,
             'dge_has_package_quality_info': helpers.dge_has_package_quality_info,
+            'dge_has_key_initiative_candidate': helpers.dge_has_key_initiative_candidate,
+            'dge_has_key_initiative': helpers.dge_has_key_initiative,
+            'dge_has_non_key_initiative': helpers.dge_has_non_key_initiative,
+            'dge_is_key_initiative': helpers.dge_is_key_initiative,
+            'dge_is_key_initiative_in_drupal_taxonomy': helpers.dge_is_key_initiative_in_drupal_taxonomy,
+            'dge_get_key_initiative_drupal_taxonomy_term': helpers.dge_get_key_initiative_drupal_taxonomy_term,
+            'dge_has_dataset_additional_info': helpers.dge_has_dataset_additional_info,
             'dge_get_count_active_package': helpers.dge_get_count_active_package,
             'dge_get_search_package_count': helpers.dge_get_search_package_count,
             'dge_has_guid': helpers.dge_has_guid,
@@ -310,7 +321,14 @@ class DgePlugin(plugins.SingletonPlugin, DefaultTranslation):
             'dge_display_dataservice_data': helpers.dge_display_dataservice_data,
             'get_dir3': helpers.get_dir3,
             'dge_get_distribution_available_dataservices': helpers.dge_get_distribution_available_dataservices,
-            'dge_markdown_extract': helpers.dge_markdown_extract
+            'dge_markdown_extract': helpers.dge_markdown_extract,
+            'dge_remove_additional_facet_fields': helpers.dge_remove_additional_facet_fields,
+            'dge_url_facet_order_no_param': helpers.dge_url_facet_order_no_param,
+            'dge_url_facet_order_param': helpers.dge_url_facet_order_param,
+            'dge_get_editorial_note': helpers.dge_get_editorial_note,
+            'dge_get_editorial_alt': helpers.dge_get_editorial_alt,
+            'dge_get_editorial_icon': helpers.dge_get_editorial_icon,
+            'dge_get_editorial_class': helpers.dge_get_editorial_class,
         }
 
 
@@ -327,6 +345,36 @@ class DgePlugin(plugins.SingletonPlugin, DefaultTranslation):
                     res_format_label = sh.scheming_choices_label(formats['choices'], res_format)
                     if res_format_label:
                         data_dict['res_format_label'].append(res_format_label)
+
+        if ('creator' in data_dict):
+            data_dict['author_display_name'] = []
+
+            creators = data_dict['creator']
+            if isinstance(creators, str):
+                creators = json.loads(creators)
+
+            for creator in creators:
+                if creator.get('creator_organization_id'):
+                    if helpers.dge_is_frontend():
+                        org = toolkit.get_action('dge_organization_publisher')({'model': model},{'id': creator['creator_organization_id']})
+                    else:
+                        org = h.get_organization(creator['creator_organization_id'])
+
+                    if org:
+                        data_dict['author_display_name'].append(org.get('title') or org.get('display_name'))
+
+                else:
+                    if creator.get('creator_name_translated'):
+                        value = creator['creator_name_translated']
+
+                        if isinstance(value, str):
+                            value = json.loads(value)
+
+                        if isinstance(value, dict):
+                            value = value.get('es') or next(iter(value.values()), None)
+
+                        if value:
+                            data_dict['author_display_name'].append(value)
 
         if ('publisher' in data_dict):
             organismo = data_dict['publisher']
@@ -397,8 +445,11 @@ class DgePlugin(plugins.SingletonPlugin, DefaultTranslation):
 
         data_dict['multilingual_tags'] = []
         
-        if('hvd' in data_dict and data_dict['hvd'] == 'true'):
+        # HVD datasets
+        if('editorial_note' in data_dict and data_dict['editorial_note'] == 'ES_HVD'):
             data_dict['is_hvd'] = 'true'
+        else:
+            data_dict['is_hvd'] = 'false'
         
         if ('frequency' in data_dict and 'type' in data_dict and data_dict['type'] == 'dataset'):
             frequency = json.loads(data_dict['frequency'])
@@ -427,6 +478,11 @@ class DgePlugin(plugins.SingletonPlugin, DefaultTranslation):
                     data_dict['frequency_label_gl'] = sh.scheming_language_text(frequency_choice['label'], 'gl')
                     data_dict['frequency_label_eu'] = sh.scheming_language_text(frequency_choice['label'], 'eu')
 
+        if ('editorial_note' in data_dict and data_dict['editorial_note'] == 'ES_PROTEGIDO'):
+            data_dict['access_type'] = 'Protected'
+        else:
+            data_dict['access_type'] = 'Open'
+
         return data_dict
 
     def frequency_format(self, fq):
@@ -439,6 +495,13 @@ class DgePlugin(plugins.SingletonPlugin, DefaultTranslation):
         frequency_return = frequency_replace_extra.replace(frequency_concat, frec_final)
 
         return frequency_return
+    
+    def quote_orgs(self, fq):
+        return re.sub(
+            r'organization:([^\s]+)',
+            r'organization:"\1"',
+            fq
+        )
     
     def before_search(self, search_params):
         if not helpers.dge_is_frontend():
@@ -471,12 +534,14 @@ class DgePlugin(plugins.SingletonPlugin, DefaultTranslation):
             else:
                 fq = '{0} -owner_org:[\'\' TO *]'.format(fq, '')
             search_params.update({'fq': fq})
+        else:
+            fq = self.quote_orgs(fq)
 
         fq = fq + ' +state:(draft OR active)'
         search_params.update({'fq': fq})
         
         search_params['defType'] = 'edismax'
-        search_params['qf'] = "name^4 title^4 publisher_display_name^4 tags^2 groups^2 text"
+        search_params['qf'] = "name^4 title^4 publisher_display_name^4 author_display_name^4 tags^2 groups^2 text"
 
         return search_params
 
@@ -537,6 +602,13 @@ class DgePlugin(plugins.SingletonPlugin, DefaultTranslation):
                     lang_index = item.get('name').index('__')
                     item['display_name'] = item.get('name')[:lang_index]
                     item['lang'] = item.get('name')[lang_index+2:]
+
+        facet = facets.get('author_display_name')
+        if facet:
+            for item in facet.get('items', []):
+                name = item.get('display_name') or item.get('name')
+                if len(name) > 50:
+                    item['display_name'] = name[:49] + "\u2026"
 
         return search_results
     

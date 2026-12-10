@@ -44,14 +44,20 @@ import requests
 from ckantoolkit import h as tkh
 from sqlalchemy import create_engine, text
 from jinja2.runtime import Undefined
+from urllib.parse import urlencode
 
 import io
 import csv
 from flask import Response
 import logging
+import re
 
 
 FACET_SORT_PARAM_NAME = '_%s_sort'
+FACET_SORT_INDEX = '_sort_index'
+FACET_SORT_COUNT = '_sort_count'
+FACET_SORT_INDEX_PARAM_NAME = '_%s'+FACET_SORT_INDEX
+FACET_SORT_COUNT_PARAM_NAME = '_%s'+FACET_SORT_COUNT
 DATASET_ALLOWED_FACETS = [
     'is_hvd',
     'theme_id',
@@ -59,13 +65,16 @@ DATASET_ALLOWED_FACETS = [
     'publisher_display_name',
     'administration_level',
     'frequency_label',
-    'tags_es'
+    'tags_es',
+    'author_display_name'
 ]
 DATASERVICE_ALLOWED_FACETS = [
+    'access_type',
     'is_hvd',
     'theme_id',
+    'administration_level',
     'publisher_display_name',
-    'is_hvd'
+    'tags_es'
 ]
 
 TRANSLATED_UNITS = {'E': { 'es': 'Administraci\\u00F3n del Estado',
@@ -792,7 +801,7 @@ def dge_get_endpoints_menu(keys=[], lang=None, header=True, footer=False):
 
     if prefix == '/en':
 
-        menu['ckanext.dge.drupal_menu.open_data_catalogue'] = prefix + config.get('ckanext.dge.drupal_menu_header_en.open_data_catalogue', '/catalogo')
+        menu['ckanext.dge.drupal_menu.data_catalogue'] = prefix + config.get('ckanext.dge.drupal_menu_header_en.data_catalogue', '/catalogo')
         menu['ckanext.dge.drupal_menu.data_request'] = prefix + config.get('ckanext.dge.drupal_menu_header_en.data_request', '/data-request')
         menu['ckanext.dge.drupal_menu.support_for_publishers'] = prefix + config.get('ckanext.dge.drupal_menu_header_en.support_for_publishers', '/advice-and-support')
         menu['ckanext.dge.drupal_menu.data_spaces'] = prefix + config.get('ckanext.dge.drupal_menu_header_en.data_spaces', '/data-spaces')
@@ -808,12 +817,14 @@ def dge_get_endpoints_menu(keys=[], lang=None, header=True, footer=False):
         menu['ckanext.dge.drupal_menu.events'] = prefix + config.get('ckanext.dge.drupal_menu_header_en.events','/events')
 
         menu['ckanext.dge.drupal_menu.blog'] = prefix + config.get('ckanext.dge.drupal_menu_header_en.blog','/blog')
-        menu['ckanext.dge.drupal_menu.data_exercises'] = prefix + config.get('ckanext.dge.drupal_menu_header_en.data_exercises','/conocimiento/tipo/data-exercises')
-        menu['ckanext.dge.drupal_menu.infographics'] = prefix + config.get('ckanext.dge.drupal_menu_header_en.infographics','/conocimiento/tipo/infographics')
+        menu['ckanext.dge.drupal_menu.data_exercises'] = prefix + config.get('ckanext.dge.drupal_menu_header_en.data_exercises','/data-exercises')
+        menu['ckanext.dge.drupal_menu.infographics'] = prefix + config.get('ckanext.dge.drupal_menu_header_en.infographics','/infographics')
         menu['ckanext.dge.drupal_menu.interviews'] = prefix + config.get('ckanext.dge.drupal_menu_header_en.interviews','/interviews')
-        menu['ckanext.dge.drupal_menu.reports_and_guides'] = prefix + config.get('ckanext.dge.drupal_menu_header_en.reports_and_guides','/conocimiento/tipo/reports-and-studies/tipo/guides/tipo/training-materials/tipo/regulations-and-strategies')
+        menu['ckanext.dge.drupal_menu.reports_and_guides'] = prefix + config.get('ckanext.dge.drupal_menu_header_en.reports_and_guides','/guides-and-reports')
         menu['ckanext.dge.drupal_menu.github_datosgob'] = config.get('ckanext.dge.drupal_menu_header_en.github_datosgob','https://github.com/datosgobes')
         menu['ckanext.dge.drupal_menu.aporta_meetings'] = config.get('ckanext.dge.drupal_menu_header_en.aporta_meetings','/aporta-meetings')
+        menu['ckanext.dge.drupal_menu.training_materials'] = prefix + config.get('ckanext.dge.drupal_menu_header_en.training_materials','/training-materials')
+        menu['ckanext.dge.drupal_menu.videos'] = prefix + config.get('ckanext.dge.drupal_menu_header_en.videos','/videos')
 
         menu['ckanext.dge.drupal_menu.what_we_do'] = prefix + config.get('ckanext.dge.drupal_menu_header_en.what_we_do','/what-we-do')
         menu['ckanext.dge.drupal_menu.metrics_and_impact'] = prefix + config.get('ckanext.dge.drupal_menu_header_en.metrics_and_impact','/metrics-and-impact')
@@ -821,7 +832,7 @@ def dge_get_endpoints_menu(keys=[], lang=None, header=True, footer=False):
         menu['ckanext.dge.drupal_menu.technology'] = prefix + config.get('ckanext.dge.drupal_menu_header_en.technology','/technology')
         menu['ckanext.dge.drupal_menu.form.contact'] = prefix + config.get('ckanext.dge.drupal_menu_header_en.form.contact','/contact')
         menu['ckanext.dge.drupal_menu.sitemap'] = prefix + config.get('ckanext.dge.drupal_menu_header_en.sitemap','/sitemap')
-
+        menu['ckanext.dge.drupal_menu.regulations'] = prefix + config.get('ckanext.dge.drupal_menu_header_en.regulations','/regulations')
 
         menu['ckanext.dge.drupal_menu.legal_notice'] = prefix + config.get('ckanext.dge.drupal_menu_footer_en.legal_notice','/legal-notice')
         menu['ckanext.dge.drupal_menu.accesibility'] = prefix + config.get('ckanext.dge.drupal_menu_footer_en.accesibility','/accessibility')
@@ -831,7 +842,7 @@ def dge_get_endpoints_menu(keys=[], lang=None, header=True, footer=False):
 
     elif prefix == '/ca':
 
-        menu['ckanext.dge.drupal_menu.open_data_catalogue'] = prefix + config.get('ckanext.dge.drupal_menu_header_ca.open_data_catalogue', '/catalogo')
+        menu['ckanext.dge.drupal_menu.data_catalogue'] = prefix + config.get('ckanext.dge.drupal_menu_header_ca.data_catalogue', '/catalogo')
         menu['ckanext.dge.drupal_menu.data_request'] = prefix + config.get('ckanext.dge.drupal_menu_header_ca.data_request', '/sollicitud-de-dades')
         menu['ckanext.dge.drupal_menu.support_for_publishers'] = prefix + config.get('ckanext.dge.drupal_menu_header_ca.support_for_publishers', '/assessorament-i-suport')
         menu['ckanext.dge.drupal_menu.data_spaces'] = prefix + config.get('ckanext.dge.drupal_menu_header_ca.data_spaces', '/espais-de-dades')
@@ -847,13 +858,14 @@ def dge_get_endpoints_menu(keys=[], lang=None, header=True, footer=False):
         menu['ckanext.dge.drupal_menu.events'] = prefix + config.get('ckanext.dge.drupal_menu_header_ca.events', '/esdeveniments')
 
         menu['ckanext.dge.drupal_menu.blog'] = prefix + config.get('ckanext.dge.drupal_menu_header_ca.blog','/blog')
-        menu['ckanext.dge.drupal_menu.data_exercises'] = prefix + config.get('ckanext.dge.drupal_menu_header_ca.data_exercises','/conocimiento/tipo/exercicis-de-dades')
-        menu['ckanext.dge.drupal_menu.infographics'] = prefix + config.get('ckanext.dge.drupal_menu_header_ca.infographics','/conocimiento/tipo/infografies')
+        menu['ckanext.dge.drupal_menu.data_exercises'] = prefix + config.get('ckanext.dge.drupal_menu_header_ca.data_exercises','/exercicis-de-dades')
+        menu['ckanext.dge.drupal_menu.infographics'] = prefix + config.get('ckanext.dge.drupal_menu_header_ca.infographics','/infografies')
         menu['ckanext.dge.drupal_menu.interviews'] = prefix + config.get('ckanext.dge.drupal_menu_header_ca.interviews','/entrevistes')
-        menu['ckanext.dge.drupal_menu.reports_and_guides'] = prefix + config.get('ckanext.dge.drupal_menu_header_ca.reports_and_guides','/conocimiento/tipo/informes-i-estudis/tipo/guies/tipo/materials-formatius/tipo/normatives-i-estrategies')
+        menu['ckanext.dge.drupal_menu.reports_and_guides'] = prefix + config.get('ckanext.dge.drupal_menu_header_ca.reports_and_guides','/guies-i-informes')
         menu['ckanext.dge.drupal_menu.github_datosgob'] = config.get('ckanext.dge.drupal_menu_header_ca.github_datosgob')
         menu['ckanext.dge.drupal_menu.aporta_meetings'] = config.get('ckanext.dge.drupal_menu_header_ca.aporta_meetings','/trobades-aporta')
-
+        menu['ckanext.dge.drupal_menu.training_materials'] = prefix + config.get('ckanext.dge.drupal_menu_header_ca.training_materials','/materials-formatius')
+        menu['ckanext.dge.drupal_menu.videos'] = prefix + config.get('ckanext.dge.drupal_menu_header_ca.videos','/videos')
 
         menu['ckanext.dge.drupal_menu.what_we_do'] = prefix + config.get('ckanext.dge.drupal_menu_header_ca.what_we_do','/que-fem')
         menu['ckanext.dge.drupal_menu.metrics_and_impact'] = prefix + config.get('ckanext.dge.drupal_menu_header_ca.metrics_and_impact','/metriques-i-impacte')
@@ -861,7 +873,7 @@ def dge_get_endpoints_menu(keys=[], lang=None, header=True, footer=False):
         menu['ckanext.dge.drupal_menu.technology'] = prefix +  config.get('ckanext.dge.drupal_menu_header_ca.technology','/tecnologia')
         menu['ckanext.dge.drupal_menu.form.contact'] = prefix + config.get('ckanext.dge.drupal_menu_header_ca.form.contact','/contacte')
         menu['ckanext.dge.drupal_menu.sitemap'] = prefix + config.get('ckanext.dge.drupal_menu_header_ca.sitemap','/mapa-del-lloc')
-
+        menu['ckanext.dge.drupal_menu.regulations'] = prefix + config.get('ckanext.dge.drupal_menu_header_ca.regulations','/normativa')
 
         menu['ckanext.dge.drupal_menu.legal_notice'] = prefix + config.get('ckanext.dge.drupal_menu_footer_ca.legal_notice','/avis-legal')
         menu['ckanext.dge.drupal_menu.accesibility'] = prefix + config.get('ckanext.dge.drupal_menu_footer_ca.accesibility','/accessibilitat')
@@ -871,7 +883,7 @@ def dge_get_endpoints_menu(keys=[], lang=None, header=True, footer=False):
 
     elif prefix == '/eu':
 
-        menu['ckanext.dge.drupal_menu.open_data_catalogue'] = prefix + config.get('ckanext.dge.drupal_menu_header_eu.open_data_catalogue', '/catalogo')
+        menu['ckanext.dge.drupal_menu.data_catalogue'] = prefix + config.get('ckanext.dge.drupal_menu_header_eu.data_catalogue', '/catalogo')
         menu['ckanext.dge.drupal_menu.data_request'] = prefix + config.get('ckanext.dge.drupal_menu_header_eu.data_request', '/datuak-eskatzea')
         menu['ckanext.dge.drupal_menu.support_for_publishers'] = prefix + config.get('ckanext.dge.drupal_menu_header_eu.support_for_publishers', '/aholkularitza-eta-laguntza')
         menu['ckanext.dge.drupal_menu.data_spaces'] = prefix + config.get('ckanext.dge.drupal_menu_header_eu.data_spaces', '/datuen-eremua')
@@ -887,12 +899,14 @@ def dge_get_endpoints_menu(keys=[], lang=None, header=True, footer=False):
         menu['ckanext.dge.drupal_menu.events'] = prefix + config.get('ckanext.dge.drupal_menu_header_eu.events','/gertaerak')
 
         menu['ckanext.dge.drupal_menu.blog'] = prefix + config.get('ckanext.dge.drupal_menu_header_eu.blog','/bloga')
-        menu['ckanext.dge.drupal_menu.data_exercises'] = prefix + config.get('ckanext.dge.drupal_menu_header_eu.data_exercises','/conocimiento/tipo/datuen-erabilerak')
-        menu['ckanext.dge.drupal_menu.infographics'] = prefix + config.get('ckanext.dge.drupal_menu_header_eu.infographics','/conocimiento/tipo/infografiak')
+        menu['ckanext.dge.drupal_menu.data_exercises'] = prefix + config.get('ckanext.dge.drupal_menu_header_eu.data_exercises','/datuen-erabilerak')
+        menu['ckanext.dge.drupal_menu.infographics'] = prefix + config.get('ckanext.dge.drupal_menu_header_eu.infographics','/infografiak')
         menu['ckanext.dge.drupal_menu.interviews'] = prefix + config.get('ckanext.dge.drupal_menu_header_eu.interviews','/elkarrizketak')
-        menu['ckanext.dge.drupal_menu.reports_and_guides'] = prefix + config.get('ckanext.dge.drupal_menu_header_eu.reports_and_guides','/conocimiento/tipo/txostenak-eta-ikerketak/tipo/gidak/tipo/prestakuntza-materialak/tipo/araudia-eta-estrategiak')
+        menu['ckanext.dge.drupal_menu.reports_and_guides'] = prefix + config.get('ckanext.dge.drupal_menu_header_eu.reports_and_guides','/gidak-eta-txostenak')
         menu['ckanext.dge.drupal_menu.github_datosgob'] = config.get('ckanext.dge.drupal_menu_header_eu.github_datosgob')
         menu['ckanext.dge.drupal_menu.aporta_meetings'] = config.get('ckanext.dge.drupal_menu_header_eu.aporta_meetings','/aporta-bilerak')
+        menu['ckanext.dge.drupal_menu.training_materials'] = prefix + config.get('ckanext.dge.drupal_menu_header_eu.training_materials','/prestakuntza-materialak')
+        menu['ckanext.dge.drupal_menu.videos'] = prefix + config.get('ckanext.dge.drupal_menu_header_eu.videos','/bideoak')
 
         menu['ckanext.dge.drupal_menu.what_we_do'] = prefix + config.get('ckanext.dge.drupal_menu_header_eu.what_we_do','/zer-egiten-dugu')
         menu['ckanext.dge.drupal_menu.metrics_and_impact'] = prefix + config.get('ckanext.dge.drupal_menu_header_eu.metrics_and_impact','/metrikoak-eta-inpaktua')
@@ -901,6 +915,7 @@ def dge_get_endpoints_menu(keys=[], lang=None, header=True, footer=False):
         menu['ckanext.dge.drupal_menu.technology'] = prefix +  config.get('ckanext.dge.drupal_menu_header_eu.technology','/teknologia')
         menu['ckanext.dge.drupal_menu.form.contact'] = prefix + config.get('ckanext.dge.drupal_menu_header_eu.form.contact','/kontaktua')
         menu['ckanext.dge.drupal_menu.sitemap'] = prefix + config.get('ckanext.dge.drupal_menu_header_eu.sitemap','/webgunearen-mapa')
+        menu['ckanext.dge.drupal_menu.regulations'] = prefix + config.get('ckanext.dge.drupal_menu_header_eu.regulations','/araudi')
 
 
         menu['ckanext.dge.drupal_menu.legal_notice'] = prefix + config.get('ckanext.dge.drupal_menu_footer_eu.legal_notice','/lege-oharra')
@@ -910,7 +925,8 @@ def dge_get_endpoints_menu(keys=[], lang=None, header=True, footer=False):
 
 
     elif prefix == '/gl':
-        menu['ckanext.dge.drupal_menu.open_data_catalogue'] = prefix + config.get('ckanext.dge.drupal_menu_header_gl.open_data_catalogue', '/catalogo')
+
+        menu['ckanext.dge.drupal_menu.data_catalogue'] = prefix + config.get('ckanext.dge.drupal_menu_header_gl.data_catalogue', '/catalogo')
         menu['ckanext.dge.drupal_menu.data_request'] = prefix + config.get('ckanext.dge.drupal_menu_header_gl.data_request', '/solicitude-de-datos')
         menu['ckanext.dge.drupal_menu.support_for_publishers'] = prefix + config.get('ckanext.dge.drupal_menu_header_gl.support_for_publishers', '/asesoramento-e-soporte')
         menu['ckanext.dge.drupal_menu.data_spaces'] = prefix + config.get('ckanext.dge.drupal_menu_header_gl.data_spaces', '/espazos-de-datos')
@@ -926,13 +942,14 @@ def dge_get_endpoints_menu(keys=[], lang=None, header=True, footer=False):
         menu['ckanext.dge.drupal_menu.events'] = prefix + config.get('ckanext.dge.drupal_menu_header_gl.events','/eventos')
 
         menu['ckanext.dge.drupal_menu.blog'] = prefix + config.get('ckanext.dge.drupal_menu_header_gl.blog','/blog')
-        menu['ckanext.dge.drupal_menu.data_exercises'] = prefix + config.get('ckanext.dge.drupal_menu_header_gl.data_exercises','/conocimiento/tipo/exercicios-de-datos')
-        menu['ckanext.dge.drupal_menu.infographics'] = prefix + config.get('ckanext.dge.drupal_menu_header_gl.infographics','/conocimiento/tipo/infografias')
+        menu['ckanext.dge.drupal_menu.data_exercises'] = prefix + config.get('ckanext.dge.drupal_menu_header_gl.data_exercises','/tipo/exercicios-de-datos')
+        menu['ckanext.dge.drupal_menu.infographics'] = prefix + config.get('ckanext.dge.drupal_menu_header_gl.infographics','/tipo/infografias')
         menu['ckanext.dge.drupal_menu.interviews'] = prefix + config.get('ckanext.dge.drupal_menu_header_gl.interviews','/entrevistas')
-        menu['ckanext.dge.drupal_menu.reports_and_guides'] = prefix + config.get('ckanext.dge.drupal_menu_header_gl.reports_and_guides','/conocimiento/tipo/informes-e-estudos/tipo/guias/tipo/materiais-formativos/tipo/normativa-e-estratexias')
+        menu['ckanext.dge.drupal_menu.reports_and_guides'] = prefix + config.get('ckanext.dge.drupal_menu_header_gl.reports_and_guides','/guias-e-informes')
         menu['ckanext.dge.drupal_menu.github_datosgob'] = config.get('ckanext.dge.drupal_menu_header_gl.github_datosgob')
         menu['ckanext.dge.drupal_menu.aporta_meetings'] = config.get('ckanext.dge.drupal_menu_header_gl.aporta_meetings','/encontros-achega')
-
+        menu['ckanext.dge.drupal_menu.training_materials'] = prefix + config.get('ckanext.dge.drupal_menu_header_gl.training_materials','/materiais-formativos')
+        menu['ckanext.dge.drupal_menu.videos'] = prefix + config.get('ckanext.dge.drupal_menu_header_gl.videos','/videos')
 
         menu['ckanext.dge.drupal_menu.what_we_do'] = prefix + config.get('ckanext.dge.drupal_menu_header_gl.what_we_do','/que-facemos')
         menu['ckanext.dge.drupal_menu.metrics_and_impact'] = prefix + config.get('ckanext.dge.drupal_menu_header_gl.metrics_and_impact','/metricas-e-impacto')
@@ -940,6 +957,7 @@ def dge_get_endpoints_menu(keys=[], lang=None, header=True, footer=False):
         menu['ckanext.dge.drupal_menu.technology'] = prefix + config.get('ckanext.dge.drupal_menu_header_gl.technology','/tecnoloxia')
         menu['ckanext.dge.drupal_menu.form.contact'] = prefix + config.get('ckanext.dge.drupal_menu_header_gl.form.contact','/contacto')
         menu['ckanext.dge.drupal_menu.sitemap'] = prefix + config.get('ckanext.dge.drupal_menu_header_gl.sitemap','/mapa-do-sitio')
+        menu['ckanext.dge.drupal_menu.regulations'] = prefix + config.get('ckanext.dge.drupal_menu_header_gl.regulations','/normativa')
 
         menu['ckanext.dge.drupal_menu.legal_notice'] = prefix + config.get('ckanext.dge.drupal_menu_footer_gl.legal_notice','/aviso-legal-gl')
         menu['ckanext.dge.drupal_menu.accesibility'] = prefix + config.get('ckanext.dge.drupal_menu_footer_gl.accesibility','/accesibilidade')
@@ -950,7 +968,7 @@ def dge_get_endpoints_menu(keys=[], lang=None, header=True, footer=False):
 
     else:
 
-        menu['ckanext.dge.drupal_menu.open_data_catalogue'] = prefix + config.get('ckanext.dge.drupal_menu_header_es.open_data_catalogue', '/catalogo')
+        menu['ckanext.dge.drupal_menu.data_catalogue'] = prefix + config.get('ckanext.dge.drupal_menu_header_es.data_catalogue', '/catalogo')
         menu['ckanext.dge.drupal_menu.data_request'] = prefix + config.get('ckanext.dge.drupal_menu_header_es.data_request', '/solicitud-de-datos')
         menu['ckanext.dge.drupal_menu.support_for_publishers'] = prefix + config.get('ckanext.dge.drupal_menu_header_es.support_for_publishers', '/apoyo-a-publicadores')
         menu['ckanext.dge.drupal_menu.data_spaces'] = prefix + config.get('ckanext.dge.drupal_menu_header_es.data_spaces', '/espacios-de-datos')
@@ -967,12 +985,14 @@ def dge_get_endpoints_menu(keys=[], lang=None, header=True, footer=False):
         menu['ckanext.dge.drupal_menu.newsletters'] = prefix + config.get('ckanext.dge.drupal_menu_header_es.newsletters','/boletines')
 
         menu['ckanext.dge.drupal_menu.blog'] = prefix + config.get('ckanext.dge.drupal_menu_header_es.blog','/blog')
-        menu['ckanext.dge.drupal_menu.data_exercises'] = prefix + config.get('ckanext.dge.drupal_menu_header_es.data_exercises','/conocimiento/tipo/ejercicios-de-datos')
-        menu['ckanext.dge.drupal_menu.infographics'] = prefix + config.get('ckanext.dge.drupal_menu_header_es.infographics','/conocimiento/tipo/infografias')
+        menu['ckanext.dge.drupal_menu.data_exercises'] = prefix + config.get('ckanext.dge.drupal_menu_header_es.data_exercises','/tipo/ejercicios-de-datos')
+        menu['ckanext.dge.drupal_menu.infographics'] = prefix + config.get('ckanext.dge.drupal_menu_header_es.infographics','/tipo/infografias')
         menu['ckanext.dge.drupal_menu.interviews'] = prefix + config.get('ckanext.dge.drupal_menu_header_es.interviews','/entrevistas')
-        menu['ckanext.dge.drupal_menu.reports_and_guides'] = prefix + config.get('ckanext.dge.drupal_menu_header_es.reports_and_guides','/conocimiento/tipo/informes-y-estudios/tipo/guias/tipo/materiales-formativos/tipo/normativas-y-estrategias')
+        menu['ckanext.dge.drupal_menu.reports_and_guides'] = prefix + config.get('ckanext.dge.drupal_menu_header_es.reports_and_guides','/guias-e-informes')
         menu['ckanext.dge.drupal_menu.github_datosgob'] = config.get('ckanext.dge.drupal_menu_header_es.github_datosgob')
         menu['ckanext.dge.drupal_menu.aporta_meetings'] = config.get('ckanext.dge.drupal_menu_header_es.aporta_meetings','/encuentros-aporta')
+        menu['ckanext.dge.drupal_menu.training_materials'] = prefix + config.get('ckanext.dge.drupal_menu_header_es.training_materials','/materiales-formativos')
+        menu['ckanext.dge.drupal_menu.videos'] = prefix + config.get('ckanext.dge.drupal_menu_header_es.videos','/videos')
 
         menu['ckanext.dge.drupal_menu.what_we_do'] = prefix + config.get('ckanext.dge.drupal_menu_header_es.what_we_do','/que-hacemos')
         menu['ckanext.dge.drupal_menu.metrics_and_impact'] = prefix + config.get('ckanext.dge.drupal_menu_header_es.metrics_and_impact','/metricas-e-impacto')
@@ -981,6 +1001,7 @@ def dge_get_endpoints_menu(keys=[], lang=None, header=True, footer=False):
         menu['ckanext.dge.drupal_menu.technology'] = prefix + config.get('ckanext.dge.drupal_menu_header_es.technology','/tecnologia')
         menu['ckanext.dge.drupal_menu.form.contact'] = prefix + config.get('ckanext.dge.drupal_menu_header_es.form.contact','/form/contact')
         menu['ckanext.dge.drupal_menu.sitemap'] = prefix + config.get('ckanext.dge.drupal_menu_header_es.sitemap','/mapa-del-sitio')
+        menu['ckanext.dge.drupal_menu.regulations'] = prefix + config.get('ckanext.dge.drupal_menu_header_es.regulations','/normativa')
 
         menu['ckanext.dge.drupal_menu.legal_notice'] = prefix + config.get('ckanext.dge.drupal_menu_footer_es.legal_notice','/aviso-legal')
         menu['ckanext.dge.drupal_menu.accesibility'] = prefix + config.get('ckanext.dge.drupal_menu_footer_es.accesibility','/accesibilidad')
@@ -1142,9 +1163,13 @@ def dge_harvest_frequencies():
 
 
 def dge_get_show_sort_facet(facet_name):
-    '''returns true if the facet sort type should be displayed, false otherwise
+    '''returns true if the facet sort type should be displayed, false otherwise,
+       if global config is desactivate, return false always.
     '''
-    return dge_facet_property_default_value('ckanext.dge.facet.default.show_sort', facet_name, False)
+    default = tkh.asbool(config.get('ckanext.dge.facet.default.show_sort', False))
+    if default == True:
+        return tkh.asbool(dge_facet_property_default_value('ckanext.dge.facet.default.show_sort', facet_name, False))
+    else: return False
 
 def dge_get_facet_items_dict(facet, limit=None, exclude_active=False, default_sort=False):
     '''Return the list of unselected facet items for the given facet, sorted
@@ -1203,9 +1228,115 @@ def dge_get_facet_items_dict(facet, limit=None, exclude_active=False, default_so
         return facets[:limit]
     return facets
 
+def dge_get_facet_items_dict_ordered(facet, limit=None, exclude_active=False):
+
+    if not c.search_facets or \
+            not c.search_facets.get(facet) or \
+            not c.search_facets.get(facet).get('items'):
+        return []
+    facets = []
+    sort_index= ''
+    sort_count=''
+    ordered_values = ['asc', 'desc']
+
+    args = request.args.to_dict(flat=False).get(facet) if request.args.to_dict(flat=False).get(facet) != None else []
+    for facet_item in c.search_facets.get(facet)['items']:
+        if not len(facet_item['name'].strip()):
+            continue
+        if not facet_item['name'] in args:
+            facets.append(dict(active=False, **facet_item))
+        elif not exclude_active:
+            facets.append(dict(active=True, **facet_item))
+
+    # Default order by config
+    sort = dge_default_facet_sort_by_facet(facet)
+    sort_order = dge_default_facet_sort_order_facet(facet)
+    
+    reverse = True if sort_order == 'desc' else False
+    item_sorted = ''
+    if sort == 'index': #Alphabetical
+        item_sorted= 'display_name'
+    else: # Count items
+        item_sorted= 'count'
+
+    # if param order by index exists
+    param_index_name = FACET_SORT_INDEX_PARAM_NAME % facet
+    if request.args.get(param_index_name):
+        item_sorted= 'display_name'
+        sort_index = request.params.get(param_index_name)
+        if sort_index not in ordered_values:
+            log.error('No valid facet ordered param value')
+            sort_index = sort_order # default
+        if sort_index == 'asc':
+            reverse=False
+        else: #desc
+            reverse=True
+    
+    # if param order by count exists
+    param_count_name = FACET_SORT_COUNT_PARAM_NAME % facet
+    if request.args.get(param_count_name):
+        item_sorted= 'count'
+        sort_count = request.params.get(param_count_name)
+        if sort_count not in ordered_values:
+            log.error('No valid facet ordered param value')
+            sort_count = sort_order # default
+        if sort_count == 'asc':
+            reverse=False
+        else: #desc
+            reverse=True
+    # If both parameters exits, order by default
+    if request.args.get(param_count_name) and request.args.get(param_index_name):
+        reverse = True if sort_order == 'desc' else False
+        item_sorted = ''
+        if sort == 'index': #Alphabetical
+            item_sorted= 'display_name'
+        else: # Count items
+            item_sorted= 'count'
+
+
+    facets = sorted(facets, key=lambda item: item[item_sorted], reverse=reverse)
+        
+    if c.search_facets_limits and limit is None:
+        limit = c.search_facets_limits.get(facet)
+        if limit == 0:
+            limit = int(dge_facet_property_default_value('ckanext.dge.facet.default.limit', facet, limit))
+
+    # zero treated as infinite for hysterical raisins
+    if limit is not None and limit > 0:
+        return facets[:limit]
+    return facets
+
+def dge_url_facet_order_no_param(url, param_name, other_param_name, order):
+    ''' Prepare url for param_name and sustitute for other_param_name  '''
+    if url == '':
+        url = '?' + param_name + '=' + order
+    else:
+        url = remove_param_url_by_name(url, other_param_name)
+        url =  '?' + param_name + '=' + order + '&' + url
+    return url
+
+def dge_url_facet_order_param(url, param_name, order):
+    ''' Prepara url for param_name, remove previously '''
+    if url == '':
+        url = '?' + param_name + '=' + order
+    else:
+        url = remove_param_url_by_name(url, param_name)
+        url =  '?' + param_name + '=' + order + '&' + url
+    return url
+
+def remove_param_url_by_name(url, other_param_name):
+    regex = other_param_name+"=([a-zA-Z0-9_-]+)"
+    url = re.sub(regex, '', url)
+    url = re.sub(r'^&', '', url)
+    return url
+
 def dge_default_facet_sort_by_facet(facet):
-    ''' Returns the default facet sort. Content by default '''
-    return dge_facet_property_default_value('ckanext.dge.facet.default.sort', facet, 'content')
+    ''' Returns the default facet sort. Index by default '''
+    return dge_facet_property_default_value('ckanext.dge.facet.default.sort', facet, 'index')
+
+def dge_default_facet_sort_order_facet(facet):
+    ''' Returns the default facet sort. Asc by default '''
+    return dge_facet_property_default_value('ckanext.dge.facet.default.sort_order', facet, 'asc')
 
 def dge_facet_property_default_value(property_prefix, facet, default_value):
     ''' Returns the value of the first property found for one for a given facet
@@ -1248,11 +1379,26 @@ def dge_add_additional_facet_fields(fields, facets):
     if facets:
         for facet in facets:
             param_keys.append(FACET_SORT_PARAM_NAME % facet)
+            param_keys.append(FACET_SORT_INDEX_PARAM_NAME % facet)
+            param_keys.append(FACET_SORT_COUNT_PARAM_NAME % facet)
     if list(request.params.items()):
         for (k,v) in list(request.params.items()):
             if k in param_keys:
                 fields.append((k,v))
     return fields
+
+def dge_remove_additional_facet_fields():
+    ''' Remove Facets fields and search params for current url and leave the facet order params  '''
+    q_url = '?'
+    for (k,v) in list(request.params.items()):
+        match = re.search(FACET_SORT_INDEX+'$', k)
+        match2 = re.search(FACET_SORT_COUNT+'$', k)
+        if match or match2:
+            q_url = q_url + k + '='+  v + '&'
+    q_url = q_url.removesuffix('&')
+    q_url = '' if q_url == '?' else q_url
+    return q_url
+
 def dge_tag_link(tag, language = None):
     '''
     Generate the URL of a tag, taking into account of the language
@@ -1371,52 +1517,51 @@ def dge_load_dropdown_sections(lang=None):
     items_dropdown = []
 
     def get_custom_url(key, lang):
-      if key == 'data_exercises':
-        if lang == 'es':
-          return 'conocimiento/tipo/ejercicios-de-datos'
-        elif lang == 'en':
-          return 'conocimiento/tipo/data-exercises'
-        elif lang == 'ca':
-          return 'conocimiento/tipo/exercicis-de-dades'
-        elif lang == 'gl':
-          return 'conocimiento/tipo/exercicios-de-datos'
-        elif lang == 'eu':
-          return 'conocimiento/tipo/datuen-erabilerak'
-        else:
-          return 'conocimiento/tipo/ejercicios-de-datos'
-      elif key == 'infographics':
-        if lang == 'es':
-          return 'conocimiento/tipo/infografias'
-        elif lang == 'en':
-          return 'conocimiento/tipo/infographics'
-        elif lang == 'ca':
-          return 'conocimiento/tipo/infografies'
-        elif lang == 'gl':
-          return 'conocimiento/tipo/infografias'
-        elif lang == 'eu':
-          return 'conocimiento/tipo/infografiak'
-        else:
-          return 'conocimiento/tipo/infografias'
-      elif key == 'reports_and_guides':
-        if lang == 'es':
-          return 'conocimiento/tipo/informes-y-estudios/tipo/guias/tipo/materiales-formativos/tipo/normativas-y-estrategias'
-        elif lang == 'en':
-          return 'conocimiento/tipo/reports-and-studies/tipo/guides/tipo/training-materials/tipo/regulations-and-strategies'
-        elif lang == 'ca':
-          return 'conocimiento/tipo/informes-i-estudis/tipo/guies/tipo/materials-formatius/tipo/normatives-i-estrategies'
-        elif lang == 'gl':
-          return 'conocimiento/tipo/informes-e-estudos/tipo/guias/tipo/materiais-formativos/tipo/normativa-e-estratexias'
-        elif lang == 'eu':
-          return 'conocimiento/tipo/txostenak-eta-ikerketak/tipo/gidak/tipo/prestakuntza-materialak/tipo/araudia-eta-estrategiak'
-        else:
-          return 'conocimiento/tipo/informes-y-estudios/tipo/guias/tipo/materiales-formativos/tipo/normativas-y-estrategias'
-      return None
+        urls = {
+        'es': {
+            'data_exercises': 'ejercicios-de-datos',
+            'infographics': 'infografias',
+            'reports_and_guides': 'guias-e-informes',
+            'training_materials': 'materiales-formativos',
+            'videos': 'videos'
+        },
+        'en': {
+            'data_exercises': 'data-exercises',
+            'infographics': 'infographics',
+            'reports_and_guides': 'guides-and-reports',
+            'training_materials': 'training-materials',
+            'videos': 'videos'
+        },
+        'ca': {
+            'data_exercises': 'exercicis-de-dades',
+            'infographics': 'infografies',
+            'reports_and_guides': 'guies-i-informes',
+            'training_materials': 'materials-formatius',
+            'videos': 'videos'
+        },
+        'gl': {
+            'data_exercises': 'exercicios-de-datos',
+            'infographics': 'infografias',
+            'reports_and_guides': 'guias-e-informes',
+            'training_materials': 'materiais-formativos',
+            'videos': 'videos'
+        },
+        'eu': {
+            'data_exercises': 'datuen-erabilerak',
+            'infographics': 'infografiak',
+            'reports_and_guides': 'gidak-eta-txostenak',
+            'training_materials': 'prestakuntza-materialak',
+            'videos': 'bideoak'
+        }
+        }
 
+        return urls.get(lang, urls['es']).get(key)
 
     keys = [
-      'all_sections', 'datasets', 'use_cases', 'blog',
-      'data_exercises', 'infographics', 'reports_and_guides', 'companies', 'interviews', 'events',
-      'initiatives', 'news', 'data_request'
+    'all_sections', 'datasets', 'use_cases', 'blog',
+    'data_exercises', 'infographics', 'reports_and_guides',
+    'companies', 'interviews', 'events', 'initiatives',
+    'news', 'data_request', 'training_materials', 'videos'
     ]
 
     translated_keys = {}
@@ -1427,8 +1572,8 @@ def dge_load_dropdown_sections(lang=None):
 
 
     custom_keys = {
-      prefix + key: (get_custom_url(key, lang) if key in ['data_exercises', 'infographics', 'reports_and_guides'] else translated_keys.get(key))
-      for key in keys
+    prefix + key: (get_custom_url(key, lang) if key in ['data_exercises', 'infographics', 'reports_and_guides', 'training_materials', 'videos'] else translated_keys.get(key))
+    for key in keys
     }
 
     for key in toolkit.config:
@@ -2337,6 +2482,8 @@ def dge_has_dataset_technical_sheet_info(dataset_dict, dict_fields, is_dcatapes)
     for item in dataset_dict:
         if not is_dcatapes and item == 'reference' and _has_meaningful_value(dataset_dict[item]) and dict_fields[item]:
             return True
+        if item == 'another_identifier' and dge_has_non_key_initiative(dataset_dict[item]) and dict_fields[item]:
+            return True
         if item in constants.DATASET_TECHNICAL_SHEET_INFO_FIELDS and _has_meaningful_value(dataset_dict[item]) and dict_fields[item]:
             return True
     return False
@@ -2367,6 +2514,180 @@ def dge_has_package_quality_info(package_dict, dict_fields, package_type):
     '''
     package_fields = constants.DATASET_QUALITY_INFO_FIELDS if package_type == 'dataset' else constants.DATASERVICE_QUALITY_INFO_FIELDS
     for item in package_dict:
+        if item in package_fields and package_dict[item] and dict_fields[item]:
+            return True
+    return False
+
+def dge_has_key_initiative_candidate(value):
+    '''
+    Retrieves the value of `ai_has_key_initiative_candidate` from an `another_identifier`
+    dictionary item.
+
+    :param value: Dictionary representing an `another_identifier` item.
+    :type value: dict
+
+    :returns: The value associated with `ai_has_key_initiative_candidate` (True or False),
+    or `None` if the key does not exist.
+    :rtype bool | None
+    '''
+    has_key_initiative_candidate = value.get(constants.AI_HAS_KEY_INITIATIVE_CANDIDATE, None)
+    return has_key_initiative_candidate
+    
+def dge_has_key_initiative(value):
+    '''
+    Checks whether at least one item in the `another_identifier` collection 
+    is marked as a key initiative.
+
+    :param value: List of `another_identifier` items.
+    :type value: list
+
+    :return `True` if at least one item is identified as a key initiative.
+    `False` otherwise.
+    :rtype bool
+    '''
+    for item in value:
+        if dge_is_key_initiative(item):
+            return True
+    return False
+
+def dge_has_non_key_initiative(value):
+    '''
+    Checks whether at least one item in the `another_identifier` collection 
+    is not marked as a key initiative.
+
+    :param value: List of `another_identifier` items.
+    :type value: list
+
+    :return `True` if at least one item is identified as a non key initiative.
+    `False` otherwise.
+    :rtype bool
+    '''
+    for item in value:
+        if not dge_is_key_initiative(item):
+            return True
+    return False
+
+def dge_is_key_initiative(value):
+    '''
+    Checks whether the `another_identifier` item is marked as a key initiative.
+
+    :param value: Dictionary representing an `another_identifier` item.
+    :type value: dict
+
+    :returns: `True` if the `another_identifier` item is identified as a key initiative.
+    `False` otherwise.
+    :rtype bool
+    '''
+    if dge_has_key_initiative_candidate(value):
+        ai_homepage = value.get(constants.AI_HOMEPAGE, None)
+        if ai_homepage and dge_is_key_initiative_in_drupal_taxonomy(ai_homepage):
+            return True
+    
+    return False
+
+def dge_is_key_initiative_in_drupal_taxonomy(uri_homepage):
+    '''
+    Checks whether a homepage URI (`foaf:homepage` in `adms:identifier`) is 
+    associated with a key initiative in the Drupal taxonomy.
+
+    :param uri_homepage: Homepage URI to validate against the Drupal taxonomy.
+    :type uri_homepage: str
+
+    :returns: `True` if the homepage URI corresponds to a key initiative.
+    `False` otherwise.
+    :rtype bool
+    '''
+    return bool(dge_get_key_initiative_drupal_taxonomy_term(uri_homepage))
+
+def dge_get_key_initiative_drupal_taxonomy_term(uri_homepage):
+    '''
+    Gets the Drupal taxonomy term associated with a key initiative.
+
+    :param uri_homepage: Homepage URI used to search for a key initiative.
+    :type uri_homepage: str
+
+    :returns: List of dictionaries containing the key initiative taxonomy term data
+        if found and valid; otherwise `None`.
+    :rtype: List[dict] | None
+    '''
+    if not uri_homepage:
+        return None
+    
+    base_url = config.get('ckanext.dge.key_initiative.path')
+    if not base_url:
+        return None
+
+    url = '{}?{}'.format(base_url.split('?url=')[0], urlencode({'url': uri_homepage}))
+    data = _get_key_initiative_drupal_response(url)
+
+    if not data:
+        return None
+
+    # When data is a string, there is no key initiative info
+    if isinstance(data, str):
+        log.info(data)
+        return None
+
+    # When data is a list, there is key initiative info
+    if isinstance(data, list) and _check_key_initiative_fields(data[0]):
+        return data[0]
+
+    return None
+    
+
+def _get_key_initiative_drupal_response(url):
+    '''
+    Sends a request to the Drupal endpoint and retrieves the key initiative data.
+
+    :param url: Drupal endpoint URL to query.
+    :type url: str
+
+    :returns: Parsed response data from Drupal, the highlighted initiatives
+        data, or `None` if the request fails.
+    :rtype: List[dict] | str | None
+    '''
+    try:
+        cert_path = config.get('requests.verify.ca_cert.path', '/etc/ssl/certs/ca-certificates.crt')
+        response = requests.post(url, verify=cert_path, timeout=(2, 5))
+        response.raise_for_status()
+        data = response.json()
+        if data and data.get(constants.HIGHTLIGHTED_INITIATIVES, None):
+            data = data.get(constants.HIGHTLIGHTED_INITIATIVES)
+        return data
+    except requests.exceptions.RequestException as e:
+        log.error(f'Error fetching Drupal taxonomy term data from {url}: {e}')
+        return None
+
+def _check_key_initiative_fields(key_initiative):
+    '''
+    Validates that a key initiative object contains all required fields.
+
+    :param key_initiative: Dictionary representing a key initiative item.
+    :type key_initiative: Dict
+
+    :returns: `True` if all required fields are present. `False` otherwise.
+    :rtype: bool
+    '''
+    if not key_initiative:
+        return False
+
+    return all(field in key_initiative for field in constants.KEY_INITIATIVE_FIELDS)
+
+def dge_has_dataset_additional_info(package_dict, dict_fields, package_type):
+    '''
+    :param package_dict: package dict
+    :param dict_fields: schema package fields dict
+    :param package_type: Type of package (dataset or dataservice)
+    
+    Return True if there is, at least, value for one of the
+    additional info fields. For another_identifier extra field, there has
+    to be a key initiative. Return False otherwise
+    '''
+
+    package_fields = constants.DATASET_ADDITIONAL_INFO_FIELDS if package_type == 'dataset' else constants.DATASERVICE_ADDITIONAL_INFO_FIELDS
+    for item in package_dict:
+        if item == 'another_identifier' and dge_has_key_initiative(package_dict[item]) and dict_fields[item]:
+            return True
         if item in package_fields and package_dict[item] and dict_fields[item]:
             return True
     return False
@@ -2483,6 +2804,13 @@ def dge_get_request_params_for_text_search(request_params, facet_titles):
         param_values = request_params.getlist(facet_title) if facet_title in request_params else []
         if param_values:
             request_params_dict[facet_title] = param_values if isinstance(param_values, list) else [param_values]
+    for param_facet_order in request_params:
+        match = re.search(FACET_SORT_INDEX+'$', param_facet_order)
+        match2 = re.search(FACET_SORT_COUNT+'$', param_facet_order)
+        if match or match2:
+            param_values = request_params.getlist(param_facet_order)
+
+            request_params_dict[param_facet_order] = param_values if isinstance(param_values, list) else [param_values]
     return request_params_dict
 
 def dge_url_for_broken_links():
@@ -2631,3 +2959,61 @@ def dge_markdown_extract(text, extract_length=190):
             )
         )
     )
+
+def dge_get_editorial_note(pkg_dict):
+    '''
+    :param pkg_dict: package dict
+    
+    Return value of editorial_note extra if exists. False otherwise
+    '''
+    if not pkg_dict:
+        return False
+
+    editorial_note_value = pkg_dict.get(constants.KEY_EXTRA_PACKAGE_EDITORIAL_NOTE) or None
+
+    if not editorial_note_value:
+        return False
+    
+    if not isinstance(editorial_note_value, str):
+        log.warning('Unexpected editorial_note type: %s', type(editorial_note_value).__name__)
+        return False
+    
+    return editorial_note_value
+
+def dge_get_editorial_alt(package_type, editorial_note):
+    '''
+    :param package_type: package type
+    :param editorial_note: Extra editorial_note value
+    
+    Return alternative text if exists. False otherwise
+    '''
+    if not editorial_note or not package_type:
+        return False
+
+    alt_by_package_type = constants.EDITORIAL_ALTS.get(editorial_note, {})
+    return alt_by_package_type.get(package_type, False)
+
+
+def dge_get_editorial_icon(package_type, editorial_note):
+    '''
+    :param package_type: package type
+    :param editorial_note: Extra editorial_note value
+    
+    Return SVG file name if exists. False otherwise
+    '''
+    if not editorial_note or not package_type:
+        return False
+
+    icon_by_package_type = constants.EDITORIAL_ICONS.get(editorial_note, {})
+    return icon_by_package_type.get(package_type, False)
+
+def dge_get_editorial_class(editorial_note):
+    '''
+    :param editorial_note: Extra editorial_note value
+    
+    Return CSS class if exists. False otherwise
+    '''
+    if not editorial_note:
+        return False
+
+    return constants.EDITORIAL_CLASSES.get(editorial_note, False)

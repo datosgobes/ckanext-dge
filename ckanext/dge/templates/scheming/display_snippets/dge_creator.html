@@ -3,59 +3,108 @@
 {% set creator_type = 'creator_type' %}
 {% set subfields = h.dge_field_display_subfields(field.field_name, schema.dataset_fields) %}
 {% set creators = data[field.field_name] %}
+
+{% if creators %}
+
+<div class="creators-header container-cols container-cols-3">
+
+    <ul>
+        <li>
+            {{ h.scheming_language_text(subfields[creator_name_translated].label) }}
+        </li>
+    </ul>
+
+    <ul>
+        <li>
+            {{ h.scheming_language_text(subfields[creator_identifier].label) }}
+        </li>
+    </ul>
+
+    <ul>
+        <li>
+            {{ h.scheming_language_text(subfields[creator_type].label) }}
+        </li>
+    </ul>
+
+</div>
+
 {% for creator in creators %}
-   
-   {% set display_name = '' %}
-   {% set display_identifier = '' %}
-   {% set display_type = '' %}
-   {% set display_language = '' %}
-   {% if creator.creator_organization_id %}
-      {% set organization = h.dge_get_organization(creator.creator_organization_id) %}
-      {% set display_name = organization.title or '' %}
-      {% set extras = organization.extras or [] %}
-      {% set display_identifier = (extras | selectattr('key', 'equalto', 'C_ID_UD_ORGANICA') | map(attribute='value') | list | first) or '' %}
+
+    {% set display_name = '' %}
+    {% set display_identifier = '' %}
+    {% set display_type = '' %}
+    {% set display_language = '' %}
+
+    {% if creator.creator_organization_id %}
+        {% set organization = h.dge_get_organization(creator.creator_organization_id) %}
+        {% set display_name = organization.title or '' %}
+        {% set extras = organization.extras or [] %}
+        {% set display_identifier = (extras
+            | selectattr('key', 'equalto', 'C_ID_UD_ORGANICA')
+            | map(attribute='value')
+            | list
+            | first) or '' %}
     {% else %}
-      {% if creator.creator_name_translated %}
-        {% set language, value = h.dge_dataset_field_value(creator.creator_name_translated) %}
-        {% set display_language = language %}
-        {% set display_name = value %}
-      {% endif %}
-      {% set display_identifier = creator.creator_identifier or '' %}
-      {% set display_type = creator.creator_type or '' %}
+        {% if creator.creator_name_translated %}
+            {% set language, value = h.dge_dataset_field_value(creator.creator_name_translated) %}
+            {% set display_language = language %}
+            {% set display_name = value %}
+        {% endif %}
+
+        {% set display_identifier = creator.creator_identifier or '' %}
+        {% set display_type = creator.creator_type or '' %}
     {% endif %}
 
-   <div class="contact_point container-cols container-cols-3 bt-nth2">
-   {% if (display_name) %}
-      <ul>
-         <li>
-            {{ h.scheming_language_text(subfields[creator_name_translated].label) }}
-         </li>
-         {% if (display_language) %}
-            <li><span lang='{{display_language}}' xml:lang='{{display_language}}'>{{ h.render_markdown(display_name) }}</span></li>
-         {% elif display_name %}
-            <li>{{ h.render_markdown(display_name) }}</li>
-         {% endif %}
-      </ul>
-   {% endif %}
-   {% if display_identifier %}
-      <ul>
-         <li>
-            {{ h.scheming_language_text(subfields[creator_identifier].label) }}
-         </li>
-         <li>
-            {{ display_identifier }}
-          </li>
-      </ul>
-   {% endif %}
-   {% if display_type %}
-      <ul>
-         <li>
-            {{ h.scheming_language_text(subfields[creator_type].label) }}
-         </li>
-         <li>
-            <a href="{{ display_type }}" target="_blank">{{ display_type }}</a>
-         </li>
-      </ul>
-   {% endif %}
-   </div>
+    {% if loop.index == 2 %}
+        <hr class="creator-separator">
+        <div id="more-creators" style="display:none;">
+    {% endif %}
+
+    <div class="creators-row container-cols container-cols-3 bt-nth2">
+
+        <ul>
+            <li>
+                {% if display_language %}
+                    <span lang="{{ display_language }}" xml:lang="{{ display_language }}">
+                        {{ h.render_markdown(display_name) }}
+                    </span>
+                {% else %}
+                    {{ h.render_markdown(display_name) }}
+                {% endif %}
+            </li>
+        </ul>
+
+        <ul>
+            <li>{{ display_identifier }}</li>
+        </ul>
+
+        <ul>
+            <li>
+                {% if display_type %}
+                    <a href="{{ display_type }}" target="_blank">
+                        {{ display_type }}
+                    </a>
+                {% endif %}
+            </li>
+        </ul>
+
+    </div>
+
 {% endfor %}
+
+{% if creators|length > 1 %}
+    </div>
+
+    <div class="read-more__bottom read-more__bottom__description read-more__bottom--gray creators-read-more__bottom">
+        <button
+            type="button"
+            id="toggle-creators"
+            data-more="{{ _('Read more') }}"
+            data-less="{{ _('Read less') }}">
+            {{ _('Read more') }}
+        </button>
+    </div>
+
+{% endif %}
+
+{% endif %}

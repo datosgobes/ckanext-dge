@@ -960,7 +960,10 @@ body:has(#resource-form) {
         grid-template-columns: repeat(3, 1fr);
         column-gap: 1.125rem;
         row-gap: 0.5rem;
-        align-items: flex-end; }
+        align-items: flex-start; }
+        body:has(#dataset-edit) #dataset-edit .date-period-container #multi-value-coverage_new #multi-value-coverage_new-link,
+        body:has(#resource-form) #dataset-edit .date-period-container #multi-value-coverage_new #multi-value-coverage_new-link {
+          margin-top: 18px; }
         body:has(#dataset-edit) #dataset-edit .date-period-container #multi-value-coverage_new .div-coverage_new,
         body:has(#resource-form) #dataset-edit .date-period-container #multi-value-coverage_new .div-coverage_new {
           margin-bottom: 0;

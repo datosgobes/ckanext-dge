@@ -42,12 +42,18 @@ show_sort_facet
 search_facets
   Dictionary with search facets(or `c.search_facets` if not provided)
 
+controller
+  controller for facet ordered render
+
+q_url 
+  query url param for facet ordered render
+
 #}
 
 {% block facet_list %}
   {% set show_sort_facet = show_sort_facet or false %}
   {% set hide_empty = hide_empty or false %}
-  {% with items = items or h.dge_get_facet_items_dict(name, limit=None) %}
+  {% with items = items or h.dge_get_facet_items_dict_ordered(name, limit=None) %}
     {% if items or not hide_empty %}
       {% if within_tertiary %}
         {% set nav_class = 'nav nav-pills nav-stacked' %}
@@ -57,10 +63,16 @@ search_facets
       {% block facet_list_item %}
 
         {% block facet_list_heading %}
-        <div class="custom_select mb-7">
-          {%- set title = title or h.get_facet_title(name) -%}
-          <h2>{{ title }}</h2>
+        <div class="custom_select custom_sort">
+          <div class="custom-sort-header">
+            {%- set title = title or h.get_facet_title(name) -%}
+            <h2>{{ title }}</h2>
+            {% if (controller == 'package' or controller == 'dgeDataservice') and h.dge_get_show_sort_facet(name) == true and show_sort_facet %}
+                {{ h.snippet('snippets/dge_order_facet.html', name=name, controller=controller, q_url=q_url) }}
+            {% endif %}
+          </div>
           <div class="custom_select-body">
+
             {% if facets_fields and facets_search and name in facets_fields %}
               {%- set search_facets_items = facets_search.get(name)['items'] -%}
               {%- set ns = namespace(placeholder = '') -%}
@@ -71,6 +83,9 @@ search_facets
                   {% set ns.placeholder = ns.placeholder + (', ' if ns.placeholder else '') + facets.translated_fields[(name,value)] %}
                 {%- else -%}
                   {%- set item, lang = h.dge_searched_facet_item_filter(search_facets_items, 'name', 'display_name', value, name) -%}
+                    {%- if name == 'access_type' -%}
+                      {%- set item = _(item) -%}
+                    {%- endif -%}
                   {%- set ns.placeholder = ns.placeholder + (', ' if ns.placeholder else '') + item -%}
                 {%- endif -%}
               {% endfor %}
@@ -85,7 +100,7 @@ search_facets
             </span>
           </div>
           {% block facet_list_items %}
-          {% with items = items or h.dge_get_facet_items_dict(name) %}
+          {% with items = items or h.dge_get_facet_items_dict_ordered(name) %}
           {% if items %}
             <ul>
               {% for item in items %}
@@ -94,8 +109,8 @@ search_facets
                 {% set label_truncated = label %}
                 {% set count = count_label(item['count']) if count_label else ('(%d)' % item['count']) %}
                   <li class="facet-item">
-                    <input type="checkbox" id="{{ item.name }}" data-href="{{ href }}" {% if item.active %} checked {% endif %} >
-                    <label for="{{ item.name }}">
+                    <input type="checkbox" id="{{ name }}_{{ item.name }}" data-href="{{ href }}" {% if item.active %} checked {% endif %} >
+                    <label for="{{ name }}_{{ item.name }}">
                       {% if item.lang %}
                         <span lang="{{ item.lang }}" xml:lang="{{ item.lang }}">
                           {{ label }}

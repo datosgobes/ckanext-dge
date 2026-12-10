@@ -113,8 +113,8 @@
                 <a href="/panel-de-trabajo/apps">Aplicaciones</a>
                 <a href="/panel-de-trabajo/companies">Empresas</a>
                 <a href="/panel-de-trabajo/peticiones-de-datos">Solicitudes de datos</a>
-                <a href="/ckan-view-comentarios">Comentarios catálogo</a>
-                <a href="/panel-de-trabajo/comentarios">Comentarios contenidos</a>
+                <a href="/ckan-view-comentarios">Comentarios en catálogo</a>
+                <a href="/panel-de-trabajo/comentarios">Comentarios en solicitudes</a>
                 {% if c.userobj.sysadmin %}
                 <a href="/admin/content/files">Archivos</a>
                 <a href="/admin/content/media">Multimedia</a>
@@ -169,8 +169,8 @@
 
                         <li class="leaf has-children"><a href="#data">{{ _('Data') }}</a>
                           <div class="submenu-children">
-                            {% if drupal_menu_endpoints['ckanext.dge.drupal_menu.open_data_catalogue'] %}
-                            <a href="{{ drupal_menu_endpoints['ckanext.dge.drupal_menu.open_data_catalogue'] }}">{{ _('Open data catalogue') }}</a>
+                            {% if drupal_menu_endpoints['ckanext.dge.drupal_menu.data_catalogue'] %}
+                            <a href="{{ drupal_menu_endpoints['ckanext.dge.drupal_menu.data_catalogue'] }}">{{ _('Data catalogue') }}</a>
                             {% endif %}
 
                             {% if drupal_menu_endpoints['ckanext.dge.drupal_menu.data_request'] %}
@@ -232,10 +232,6 @@
                             <a href="{{ drupal_menu_endpoints['ckanext.dge.drupal_menu.blog'] }}">{{ _('Blog') }}</a>
                             {% endif %}
 
-                            {% if drupal_menu_endpoints['ckanext.dge.drupal_menu.data_exercises'] %}
-                            <a href="{{ drupal_menu_endpoints['ckanext.dge.drupal_menu.data_exercises'] }}">{{ _('Data exercises') }}</a>
-                            {% endif %}
-
                             {% if drupal_menu_endpoints['ckanext.dge.drupal_menu.infographics'] %}
                             <a href="{{ drupal_menu_endpoints['ckanext.dge.drupal_menu.infographics'] }}">{{ _('Infographics') }}</a>
                             {% endif %}
@@ -244,8 +240,20 @@
                             <a href="{{ drupal_menu_endpoints['ckanext.dge.drupal_menu.interviews'] }}">{{ _('Interviews') }}</a>
                             {% endif %}
 
+                            {% if drupal_menu_endpoints['ckanext.dge.drupal_menu.videos'] %}
+                            <a href="{{ drupal_menu_endpoints['ckanext.dge.drupal_menu.videos'] }}">{{ _('Videos') }}</a>
+                            {% endif %}
+
+                            {% if drupal_menu_endpoints['ckanext.dge.drupal_menu.data_exercises'] %}
+                            <a href="{{ drupal_menu_endpoints['ckanext.dge.drupal_menu.data_exercises'] }}">{{ _('Data exercises') }}</a>
+                            {% endif %}
+
+                            {% if drupal_menu_endpoints['ckanext.dge.drupal_menu.training_materials'] %}
+                            <a href="{{ drupal_menu_endpoints['ckanext.dge.drupal_menu.training_materials'] }}">{{ _('Training materials') }}</a>
+                            {% endif %}
+
                             {% if drupal_menu_endpoints['ckanext.dge.drupal_menu.reports_and_guides'] %}
-                            <a href="{{ drupal_menu_endpoints['ckanext.dge.drupal_menu.reports_and_guides'] }}">{{ _('Reports and guides') }}</a>
+                            <a href="{{ drupal_menu_endpoints['ckanext.dge.drupal_menu.reports_and_guides'] }}">{{ _('Guides and reports') }}</a>
                             {% endif %}
 
                             {% if drupal_menu_endpoints['ckanext.dge.drupal_menu.github_datosgob'] %}
@@ -257,6 +265,10 @@
                           <div class="submenu-children">
                             {% if drupal_menu_endpoints['ckanext.dge.drupal_menu.what_we_do'] %}
                             <a href="{{ drupal_menu_endpoints['ckanext.dge.drupal_menu.what_we_do'] }}">{{ _('What we do') }}</a>
+                            {% endif %}
+
+                            {% if drupal_menu_endpoints['ckanext.dge.drupal_menu.regulations'] %}
+                            <a href="{{ drupal_menu_endpoints['ckanext.dge.drupal_menu.regulations'] }}">{{ _('Regulations') }}</a>
                             {% endif %}
 
                             {% if drupal_menu_endpoints['ckanext.dge.drupal_menu.metrics_and_impact'] %}
@@ -368,10 +380,10 @@
                                 <a href="/panel-de-trabajo/peticiones-de-datos">Solicitudes de datos</a>
                               </li>
                               <li>
-                                <a href="/ckan-view-comentarios">Comentarios catálogo</a>
+                                <a href="/ckan-view-comentarios">Comentarios en catálogo</a>
                               </li>
                               <li>
-                                <a href="/panel-de-trabajo/comentarios">Comentarios contenidos</a>
+                                <a href="/panel-de-trabajo/comentarios">Comentarios en solicitudes</a>
                               </li>
                               {% if c.userobj.sysadmin %}
                                 <li>

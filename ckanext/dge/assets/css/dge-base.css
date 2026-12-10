@@ -397,6 +397,15 @@ div, h1, h2, h3, h4, h5, h6, p, li {
 .container-markdown h1::after {
   content: none !important; }
 
+.creators-row.container-cols-3 ul li {
+  color: var(--primary-600);
+  font-family: 'montserrat';
+  font-weight: normal; }
+  .creators-row.container-cols-3 ul li p {
+    color: var(--primary-600);
+    font-family: 'montserrat';
+    font-weight: normal; }
+
 /*----------------------------------------*/
 /* START - MEDIA QUERIES */
 /*----------------------------------------*/

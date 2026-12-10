@@ -45,32 +45,77 @@ search_facets
 #}
 
 {% block facet_is_hvd %}
-  {% set facet_is_hvd = request.params.get(name) %}
-  {% set href = h.add_url_param(new_params={name: 'true'}, extras=extras, alternative_url=alternative_url) if not facet_is_hvd else '' %}
-  {% set no_href = h.remove_url_param(name, 'true', extras=extras, alternative_url=alternative_url) if facet_is_hvd else '' %}
-  <section class="{{ wrapper_class or 'module module-narrow module-shallow' }} mb-7">
-    <nav>
-      <ul class="unstyled nav nav-simple nav-facet">
-        <li class="nav-item container__filter__type__search">
-          <span class="span__filter__type__search regular text--strong text--color-primary-semi-dark">{{ _(title) }}</span>
-          <div class="container__filter__type__search_and__or">
-            <label class="radio-button__filter__type__search">
-              <input type="radio" class="radio-button__input" id="choice_hvd-yes" name="choice_hvd" {% if facet_is_hvd %} checked {% endif %}>
-              <a href="{{ href }}">
-                <span class="radio-button__control"></span>
-                <span class="radio-button__label">{{ _('Yes') }}</span>
-              </a>
-            </label>
-            <label class="radio-button__filter__type__search and_padding">
-              <input type="radio" class="radio-button__input" id="choice_hvd-no" name="choice_hvd" {% if not facet_is_hvd %} checked {% endif %}>
-              <a href="{{ no_href }}">
-                <span class="radio-button__control"></span>
-                <span class="radio-button__label">{{ _('No') }}</span>
-              </a>
-            </label>
-          </div>
-        </li>
-      </ul>
-    </nav>
-  </section>
+
+{% set access_type = request.params.get('access_type') %}
+{% set facet_is_hvd = request.params.get(name) == 'true' %}
+
+{# Construcción de la URL según el estado actual #}
+{% if access_type == 'protected' %}
+
+  {# Los datasets protegidos no pueden ser HVD #}
+  {% set url = '' %}
+
+{% elif facet_is_hvd %}
+
+  {# HVD ya está seleccionado: quitar únicamente el filtro HVD #}
+  {% set url = h.remove_url_param(
+      name,
+      'true',
+      extras=extras,
+      alternative_url=alternative_url
+  ) %}
+
+{% elif access_type %}
+
+  {# Ya existe access_type en la URL: añadir únicamente HVD #}
+  {% set url = h.add_url_param(
+      new_params={
+          name: 'true'
+      },
+      extras=extras,
+      alternative_url=alternative_url
+  ) %}
+
+{% else %}
+
+  {# No hay access_type: añadir HVD y forzar acceso Open #}
+  {% set url = h.add_url_param(
+      new_params={
+          name: 'true'
+      },
+      extras=extras,
+      alternative_url=alternative_url
+  ) %}
+
+{% endif %}
+
+<section class="{{ wrapper_class or 'module module-narrow module-shallow' }} mb-7">
+  <fieldset class="facet-is-hvd">
+
+    <div class="facet-is-hvd__option">
+      <label for="facet-is-hvd" class="facet-is-hvd__label">
+        <span 
+          {% if access_type == 'Protected' %}
+            class="italic"
+          {% else %}
+            class="regular text--strong text--color-primary-semi-dark"
+          {% endif %}
+          >
+          {{ _(title) }}
+        </span>
+      </label>
+
+      <input
+        id="facet-is-hvd"
+        class="facet-is-hvd__control"
+        type="checkbox"
+        {% if access_type == 'Protected' %}disabled{% endif %}
+        {% if facet_is_hvd and access_type != 'Protected' %}checked{% endif %}
+        {% if access_type != 'Protected' %}
+          onchange="window.location='{{ url }}';"
+        {% endif %}>
+    </div>
+  </fieldset>
+</section>
+
 {% endblock %}

@@ -1,0 +1,24 @@
+<section id="dataset-additional-info" style="display: none;">
+  <div class="additional-info__content relative flex-display w--100 flex-column">
+      {% block package_dataset_additional_info %}
+        <div class="read-more read-more--md module-bg-gray">
+          <div class="table-container">
+            <table class="custom-table">
+
+              {% block package_identification %}
+                {% if pkg_dict.another_identifier and dict_fields[inc_dict.another_identifier] and h.dge_has_key_initiative(pkg_dict.another_identifier) %}
+                  <tbody>
+                    {% snippet 'scheming/display_snippets/dge_multiple_key_initiative.html',
+                        data=pkg_dict, field=dict_fields[inc_dict.another_identifier] %}
+                  </tbody>
+                {% endif %}
+              {% endblock %}
+            </table>
+          </div>
+        </div>
+        <div class="read-more__bottom read-more__bottom--blue">
+          <button role="button" class="" data-more="{{ _('Read more') }}" data-less="{{_('Read less') }}">{{ _('Read more') }}</button>
+        </div>
+      {% endblock %}
+  </div>
+</section>

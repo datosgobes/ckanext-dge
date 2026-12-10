@@ -203,6 +203,26 @@ msgstr "HILABETEKO"
 msgid "Blog"
 msgstr "Blog-a"
 
+#: ckanext/dge/templates/footer.html:138
+#: ckanext/dge/templates/header.html:267
+msgid "Videos"
+msgstr "Bideoak"
+
+#: ckanext/dge/templates/footer.html:138
+#: ckanext/dge/templates/header.html:267
+msgid "Training materials"
+msgstr "Prestakuntza-materialak"
+
+#: ckanext/dge/templates/footer.html:138
+#: ckanext/dge/templates/header.html:267
+msgid "Guides and reports"
+msgstr "Gidak eta txostenak"
+
+#: ckanext/dge/templates/footer.html:138
+#: ckanext/dge/templates/header.html:267
+msgid "Regulations"
+msgstr "Araudi"
+
 #: ckanext/dge/templates/package/snippets/dge_resource_item.html:56
 #: ckanext/dge/templates/scheming/package/resource_read.html:97
 msgid "Bytes"
@@ -347,10 +367,6 @@ msgstr "Gaurkotasuna"
 #: ckanext/dge/templates/header.html:133
 msgid "Data"
 msgstr "Datuak"
-
-#: ckanext/dge/templates/header.html:136
-msgid "Open data catalogue"
-msgstr "Datu irekien katalogoa"
 
 #: ckanext/dge/templates/header.html:139
 msgid "Data request"
@@ -628,6 +644,10 @@ msgstr "{time_value} {time_unit} behin"
 msgid "High-Value Dataset"
 msgstr "Balio handiko datu-multzoak"
 
+#: ckanext/dge/plugin.py:168
+msgid "High-Value Datasets (HVD)"
+msgstr "Balio handiko datuak (HVD)"
+
 #: ckanext/dge_dataservice/plugin.py:65
 msgid "High-Value Dataservice"
 msgstr "Balio handiko Datu-zerbitzuak"
@@ -685,8 +705,8 @@ msgid "Entity"
 msgstr "Entitatea"
 
 #: ckanext/dge/templates/package/search.html:50
-msgid "Discover the content to carry out the digital transformation of your business."
-msgstr "Ezagutu erakundeek eskuragarri eta berrerabiltzeko jarritako datu-multzo irekiak"
+msgid "Discover datasets and data services offered by organizations and available for reuse."
+msgstr "Ezagutu erakundeek eskainitako eta berrerabiltzeko prest dauden datu-multzoak eta zerbitzuak."
 
 #: ckanext/ckanext-dge/ckanext/dge/templates/source/search.html:54
 msgid "Harvest description."
@@ -1098,6 +1118,18 @@ msgstr "Honela ordenatu"
 msgid "Organization"
 msgstr "Nabigazioa"
 
+#: ckanext/dge/plugin.py:179
+msgid "Access type"
+msgstr "Sarbide mota"
+
+#: ckanext/dge/plugin.py:179
+msgid "Open"
+msgstr "Irekia"
+
+#: ckanext/dge/plugin.py:179
+msgid "Protected"
+msgstr "Babestua"
+
 #: ckanext/dge/templates/organization/index.html:5
 #: ckanext/dge/templates/organization/index.html:8
 #, fuzzy
@@ -1249,6 +1281,18 @@ msgstr "Bilatu erakundeak..."
 #: ckanext/dge/templates/footer.html:78
 msgid "Sectors"
 msgstr "Sektoreak"
+
+#: ckanext/ckanext-dge/ckanext/dge/plugin.py:180
+msgid "Sector"
+msgstr "Sektorea"
+
+#: ckanext/ckanext-dge/ckanext/dge/templates/package/snippets/dge_dataset_information.html:52
+msgid "Sectors - Categories"
+msgstr "Sektoreak - Kategoriak"
+
+#: ckanext/ckanext-dge/ckanext/dge/templates/package/snippets/dge_dataset_information.html:52
+msgid "Themes"
+msgstr "Gaiak"
 
 #: ckanext/dge/templates/footer.html:203
 msgid "See Aporta Initiative"
@@ -2195,9 +2239,10 @@ msgstr "Datos.gob.es webguneko azken berrietarako harpidetza posta elektronikoz.
 msgid "Unsubscribe from the data.gob.es bulletin"
 msgstr "data.gob.es buletinetik harpidetza kendu"
 
+#: ckanext/dge/templates/header.html:136
 #: ckanext/dge/templates/snippets/dge_catalog_downloads.html:9
 msgid "Data catalogue"
-msgstr "Datuen katalogoa"
+msgstr "Datu katalogoa"
 
 #: ckanext/dge/templates/snippets/dge_catalog_downloads.html:18
 msgid "Check the API"

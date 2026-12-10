@@ -70,12 +70,27 @@
       </a>
     </div>
   {% endif %}
+
+  {% if h.dge_has_dataset_additional_info(pkg_dict, dict_fields, dataset_type) %}
+    <div class="section-links__item">
+      <a href="javascript:void(0);" onclick="showSection('dataset-additional-info', this)" rel="nofollow">
+        <div class="section-links__content">
+          <div class="section-links__content__img">
+            <img src="{{ h.url_for_static('/images/SVG/dataset-section-additional-info.svg') }}" alt="{{ _('Show dataset additional info') }}.">
+          </div>
+          <div class="section-links__content__title">
+            <span class="section-links__value">{{ _('Additional Info') }}</span>
+          </div>
+        </div>
+      </a>
+    </div>
+  {% endif %}
 </div>
 
 
 <script>
   function showSection(sectionId, element) {
-    const sections = document.querySelectorAll("#dataset-resources, #dataset-information, #dataset-technical-sheet, #dataset-contact, #dataset-quality");
+    const sections = document.querySelectorAll("#dataset-resources, #dataset-information, #dataset-technical-sheet, #dataset-contact, #dataset-quality, #dataset-additional-info");
     sections.forEach((section) => {
       section.style.display = "none";
     });

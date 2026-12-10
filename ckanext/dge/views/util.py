@@ -59,6 +59,7 @@ flatten_to_string_key = logic.flatten_to_string_key
 
 VERIFY_RECAPTCHA_URL = 'https://www.google.com/recaptcha/api/siteverify'
 RECAPTCHA_RESPONSE_PARAM = 'g-recaptcha-response'
+MAIN_SEPARATOR = '//'
 
 def i18_js_strings(lang):
     ''' This is used to produce the translations for javascript. '''
@@ -108,7 +109,9 @@ def dge_download_csv(package_type):
             if param not in ['q', 'page', 'sort', RECAPTCHA_RESPONSE_PARAM] \
                     and len(value) and not param.startswith('_'):
                 if not param.startswith('ext_'):
-                    if '[' in value and ']' in value:
+                    if param == 'publisher_display_name':
+                        fq += ' %s:"%s"' % (param, value.strip())
+                    elif '[' in value and ']' in value:
                         value = value.replace('[', '').replace(']', '')
                         value = value.split(',')
                         for item in value:
@@ -198,6 +201,40 @@ def _get_page_number(params, key='page', default=1):
 
     return p
 
+def _encode_value(value=None, clean=False):
+    if value:
+        if clean and clean == True:
+            value = re.sub('[\n\r]', ' ', value)
+        return value
+
+def _from_list_to_string(data_list=None, separator = MAIN_SEPARATOR):
+    method_log_prefix = f'[{__name__}][_from_list_to_string]' 
+    result = None
+    try:
+        if data_list:
+            for value in data_list:
+                if result:
+                    result = f"{result}{separator}{value}"
+                else:
+                    result = f"{value}"
+    except Exception as e:
+        result = None
+        log.error(f"{method_log_prefix} Exception {type(e).__name__}: {e}")
+    return result
+
+def _get_encode_tags(tags):
+    encode_tags = None
+    if tags and len(tags) > 0:
+        tags_field = None
+        for key, value in list(tags.items()):
+            if value and len(value) > 0:
+                if tags_field:
+                    tags_field = f'{tags_field}[{key}]{_from_list_to_string(value)}'
+                else:
+                    tags_field = f'[{key}]{_from_list_to_string(value)}'
+        if tags_field:
+            encode_tags = _encode_value(tags_field, True)
+    return encode_tags
 
 def _write_download_csv_header(writer, package_type):
     if package_type == 'dataset':
@@ -233,7 +270,7 @@ def _write_download_csv_row(writer, package):
     title_translated = package.get('title_translated') or {}
     description = package.get('description') or {}
     theme = package.get('theme') or []
-    tags = package.get('tags') or []
+    tags = _get_encode_tags(package.get('multilingual_tags') or {}) or ''
     metadata_created = package.get('metadata_created') or ''
     metadata_modified = package.get('metadata_modified') or ''
     frequency = package.get('frequency') or {'value': '', 'type': ''}
@@ -263,7 +300,7 @@ def _write_download_csv_row(writer, package):
                     for k, v in list(description.items()) if v])
             ,
         ' '.join([str(url) for url in theme]),
-        ' '.join([str(tag.get('display_name', '')) for tag in tags]),
+        str(tags),
         str(metadata_created),
         str(metadata_modified),
         '{} {}'
@@ -292,7 +329,7 @@ def _write_download_csv_row_dataservice(writer, package):
     title_translated = package.get('title_translated') or {}
     description = package.get('description') or {}
     theme = package.get('theme') or []
-    tags = package.get('tags') or []
+    tags = _get_encode_tags(package.get('multilingual_tags') or {}) or ''
     organization = package.get('organization') or {'title': '', 'name': ''}
     license_title = package.get('license_title') or ''
     endpoint_url = package.get('endpoint_url') or []
@@ -324,7 +361,7 @@ def _write_download_csv_row_dataservice(writer, package):
                     for k, v in list(description.items()) if v])
             ,
         ' '.join([str(url) for url in theme]),
-        ' '.join([str(tag.get('display_name', '')) for tag in tags]),
+        str(tags),
         '{} {}'
             .format(str(organization['title']), str(organization['name']))
             ,

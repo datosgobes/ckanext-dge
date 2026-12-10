@@ -202,6 +202,27 @@ msgstr ""
 msgid "Blog"
 msgstr ""
 
+#: ckanext/dge/templates/footer.html:138
+#: ckanext/dge/templates/header.html:267
+msgid "Videos"
+msgstr ""
+
+#: ckanext/dge/templates/footer.html:138
+#: ckanext/dge/templates/header.html:267
+msgid "Training materials"
+msgstr ""
+
+#: ckanext/dge/templates/footer.html:138
+#: ckanext/dge/templates/header.html:267
+msgid "Guides and reports"
+msgstr ""
+
+#: ckanext/dge/templates/footer.html:138
+#: ckanext/dge/templates/header.html:267
+msgid "Regulations"
+msgstr ""
+
+
 #: ckanext/dge/templates/package/snippets/dge_resource_item.html:56
 #: ckanext/dge/templates/scheming/package/resource_read.html:97
 msgid "Bytes"
@@ -345,10 +366,6 @@ msgstr ""
 
 #: ckanext/dge/templates/header.html:133
 msgid "Data"
-msgstr ""
-
-#: ckanext/dge/templates/header.html:136
-msgid "Open data catalogue"
 msgstr ""
 
 #: ckanext/dge/templates/header.html:139
@@ -626,6 +643,10 @@ msgstr ""
 msgid "High-Value Dataset"
 msgstr ""
 
+#: ckanext/dge/plugin.py:168
+msgid "High-Value Datasets (HVD)"
+msgstr ""
+
 #: ckanext/dge_dataservice/plugin.py:65
 msgid "High-Value Dataservice"
 msgstr ""
@@ -683,8 +704,8 @@ msgid "Entity"
 msgstr "Entity"
 
 #: ckanext/dge/templates/package/search.html:50
-msgid "Discover the content to carry out the digital transformation of your business."
-msgstr "Discover datasets that are disclosed by organisations and available for reuse"
+msgid "Discover datasets and data services offered by organizations and available for reuse."
+msgstr "Discover datasets and data services offered by organizations and available for reuse."
 
 #: ckanext/ckanext-dge/ckanext/dge/templates/source/search.html:54
 msgid "Harvest description."
@@ -1073,6 +1094,18 @@ msgstr ""
 msgid "Organization"
 msgstr ""
 
+#: ckanext/dge/plugin.py:179
+msgid "Access type"
+msgstr ""
+
+#: ckanext/dge/plugin.py:179
+msgid "Open"
+msgstr ""
+
+#: ckanext/dge/plugin.py:179
+msgid "Protected"
+msgstr ""
+
 #: ckanext/dge/templates/organization/index.html:5
 #: ckanext/dge/templates/organization/index.html:8
 msgid "Organizations"
@@ -1220,6 +1253,18 @@ msgstr "Search organizations..."
 #: ckanext/dge/templates/header.html:198
 #: ckanext/dge/templates/footer.html:78
 msgid "Sectors"
+msgstr ""
+
+#: ckanext/ckanext-dge/ckanext/dge/plugin.py:180
+msgid "Sector"
+msgstr ""
+
+#: ckanext/ckanext-dge/ckanext/dge/templates/package/snippets/dge_dataset_information.html:52
+msgid "Sectors - Categories"
+msgstr ""
+
+#: ckanext/ckanext-dge/ckanext/dge/templates/package/snippets/dge_dataset_information.html:52
+msgid "Themes"
 msgstr ""
 
 #: ckanext/dge/templates/footer.html:203
@@ -2193,6 +2238,7 @@ msgstr ""
 msgid "Unsubscribe from the data.gob.es bulletin"
 msgstr ""
 
+#: ckanext/dge/templates/header.html:136
 #: ckanext/dge/templates/snippets/dge_catalog_downloads.html:9
 msgid "Data catalogue"
 msgstr "Data catalogue"

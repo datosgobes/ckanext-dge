@@ -19,42 +19,37 @@
 
 window.addEventListener("DOMContentLoaded", () => {
 
-  const harvester_delete_clear_link = document.getElementById('harvester_delete_clear');
-  const harvester_delete_link = document.getElementById('harvester_delete');
-  const harvester_clear_link = document.getElementById('harvester_clear');
+  const action_links = [
+    document.getElementById('harvester_delete_clear'),
+    document.getElementById('harvester_clear')
+  ].filter(Boolean);
 
-  // Adding dgeHarvester.delete with clear True success message
-  if (harvester_delete_clear_link) {
-    harvester_delete_clear_link.addEventListener('click', function (event) {
-      event.preventDefault();
-      const success_clear_message = this.dataset.successMessage;
-      if (success_clear_message) {
-        localStorage.setItem('success_harvest_clear_message', success_clear_message);
-      }
-    });
-  }
+  let pending_success_message = null;
 
-  // Adding dgeHarvester.delete success message
-  if (harvester_delete_link) {
-    harvester_delete_link.addEventListener('click', function (event) {
-      event.preventDefault();
-      const success_clear_message = this.dataset.successMessage;
-      if (success_clear_message) {
-        localStorage.setItem('success_harvest_clear_message', success_clear_message);
-      }
+  // Keep the message in memory while the confirmation modal is open.
+  action_links.forEach((link) => {
+    link.addEventListener('click', function () {
+      pending_success_message = this.dataset.successMessage || null;
     });
-  }
+  });
 
-  // Adding dgeHarvester.clear success message
-  if (harvester_clear_link) {
-    harvester_clear_link.addEventListener('click', function (event) {
-      event.preventDefault();
-      const success_clear_message = this.dataset.successMessage;
-      if (success_clear_message) {
-        localStorage.setItem('success_harvest_clear_message', success_clear_message);
+  // Persist the message only if action is confirmed
+  document.addEventListener('click', (event) => {
+    if (event.target.closest('.modal .btn-primary')) {
+      if (pending_success_message) {
+        localStorage.setItem(
+          'success_harvest_clear_message',
+          pending_success_message
+        );
       }
-    });
-  }
+      pending_success_message = null;
+      return;
+    }
+
+    if (event.target.closest('.modal .btn-cancel, .modal .close')) {
+      pending_success_message = null;
+    }
+  }, true);
 
   
   // Showing harvest clear success message
