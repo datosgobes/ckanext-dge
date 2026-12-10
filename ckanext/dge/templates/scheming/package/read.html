@@ -12,12 +12,20 @@
     {% endif %}
   {% endblock %}
   <div class="flex-display flex-start flex-gap-05 responsive-md-wrap mt-10">
-    {% set is_hvd = h.dge_is_hvd(pkg) %}
-    <span class="data--type__icon data--type__icon--lg data--type-{{'hvd' if is_hvd else 'standard'}}">
-      <img 
-        src="{{ h.url_for_static('/images/SVG/' + ('hvd' if is_hvd else 'standard') + '-' + dataset_type + '.svg') }}"
-        alt="{{ _(('HVD ' if is_hvd else 'Standard ') + dataset_type | capitalize) }}">
-    </span>
+    {% set editorial_alt = False %}
+    {% set editorial_icon = False %}
+    {% set editorial_class = False %}
+    {% set editorial_note = h.dge_get_editorial_note(pkg) %}
+    {% if editorial_note %}
+      {% set editorial_alt = h.dge_get_editorial_alt(pkg.type, editorial_note) %}
+      {% set editorial_icon = h.dge_get_editorial_icon(pkg.type, editorial_note) %}
+      {% set editorial_class = h.dge_get_editorial_class(editorial_note) %}
+    {% endif %}
+    {% if (editorial_alt and editorial_icon and editorial_class) %}
+      <span class="data--type__icon data--type__icon--lg data--type-{{editorial_class}}">
+        <img src="{{ h.url_for_static('/images/SVG/' + editorial_icon) }}" alt="{{ _(editorial_alt) }}">
+      </span>
+    {% endif %}
     <h1>
       {% block page_heading %}
         {% set language, value = h.dge_dataset_field_value(pkg.title_translated) %}
@@ -52,6 +60,16 @@
       {% snippet "package/snippets/dge_theme.html", pkg_dict=pkg, dataset_type=dataset_type, schema=schema %}
     </div>
     {% snippet "package/snippets/dge_owner_license.html", pkg_dict=pkg, dataset_type=dataset_type, schema=schema, is_dcatapes=is_dcatapes %}
+    {% if pkg.creator and dict_fields[inc_dict.creator] %}
+      <div class="x-large text--strong mb-2 text--color-primary-dark">
+        {{ h.scheming_language_text(dict_fields[inc_dict.creator].label) }}
+      </div>
+
+      {% snippet "scheming/display_snippets/dge_creator.html",
+        data=pkg,
+        field=dict_fields[inc_dict.creator],
+        schema=schema %}
+    {% endif %}
     {% snippet "package/snippets/dge_description.html", pkg_dict=pkg %}
     {% if dataset_type == 'dataservice' %}
       {% snippet "package/snippets/dge_dataservice_section.html", pkg_dict=pkg, dataset_type=dataset_type, schema=schema,
@@ -118,6 +136,12 @@
 
     {% if h.dge_has_package_quality_info(pkg_dict, dict_fields, dataset_type) %}
       {% snippet "package/snippets/dge_dataset_quality.html",
+      pkg_dict=pkg, dataset_type=dataset_type, schema=schema,
+      is_dcatapes=is_dcatapes, inc_dict=inc_dict, dict_fields=dict_fields %}
+    {% endif %}
+
+    {% if h.dge_has_dataset_additional_info(pkg_dict, dict_fields, dataset_type) %}
+      {% snippet "package/snippets/dge_dataset_additional_info.html",
       pkg_dict=pkg, dataset_type=dataset_type, schema=schema,
       is_dcatapes=is_dcatapes, inc_dict=inc_dict, dict_fields=dict_fields %}
     {% endif %}

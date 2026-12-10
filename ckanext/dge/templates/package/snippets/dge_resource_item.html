@@ -266,7 +266,7 @@
                             <td>
                               {% if res.resource_format %}
                                   {% snippet 'scheming/display_snippets/dge_uri_to_str_format.html',
-                                  format_value=res.resource_format %}
+                                  format_value=res.resource_format, is_dct_format=true, res_format_value=res[res_dict_fields[res_inc_dict.format].field_name] %}
                               {% elif res.format %}
                                 <ul class="mt-0">
                                   <li>{{ h.scheming_choices_label(res_dict_fields[res_inc_dict.format].choices, res[res_dict_fields[res_inc_dict.format].field_name]) }}
@@ -284,7 +284,7 @@
                             </th>
                             <td>
                               {% snippet 'scheming/display_snippets/dge_uri_to_str_format.html',
-                              format_value=res.media_type %}
+                              format_value=res.media_type, is_dct_format=false, res_format_value=res[res_dict_fields[res_inc_dict.format].field_name] %}
                             </td>
                           </tr>
                         {% endif %}
@@ -312,7 +312,7 @@
                             </th>
                             <td>
                               {% snippet 'scheming/display_snippets/dge_uri_to_str_format.html',
-                              format_value=res.package_format %}
+                              format_value=res.package_format, is_dct_format=false, res_format_value=res[res_dict_fields[res_inc_dict.format].field_name] %}
                             </td>
                           </tr>
                         {% endif %}
@@ -324,7 +324,7 @@
                             </th>
                             <td>
                               {% snippet 'scheming/display_snippets/dge_uri_to_str_format.html',
-                              format_value=res.compress_format %}
+                              format_value=res.compress_format, is_dct_format=false, res_format_value=res[res_dict_fields[res_inc_dict.format].field_name] %}
                             </td>
                           </tr>
                         {% endif %}

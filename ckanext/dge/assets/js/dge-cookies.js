@@ -412,6 +412,34 @@ ckan.module('dge-cookies', function ($) {
         }
       }
 
+      function scheduleLoadGA() {
+
+        if (window.gaLoadScheduled || window.gaLoaded) {
+          return;
+        }
+
+        window.gaLoadScheduled = true;
+
+        setTimeout(function () {
+
+          window.gaLoadScheduled = false;
+
+          try {
+
+            loadGA();
+
+          } catch (error) {
+
+            console.error(
+              "[DGE COOKIES] Error cargando Analytics:",
+              error
+            );
+          }
+
+        }, 0);
+      }
+
+
       /* ==========================
          SERVICE ENABLING
       ========================== */
@@ -420,7 +448,7 @@ ckan.module('dge-cookies', function ($) {
         if (!consent) return;
 
         if (consent.analytics) {
-          loadGA();
+          scheduleLoadGA();
         }
 
         if (consent.youtube_video) {
@@ -551,7 +579,6 @@ ckan.module('dge-cookies', function ($) {
         $("#cookiesjsr-layer-wrapper").addClass("hidden");
       });
 
-      initGAFromConsent();
 
     }
   };

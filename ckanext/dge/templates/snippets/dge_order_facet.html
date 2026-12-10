@@ -1,0 +1,82 @@
+{# Construct a ordered facet links. #}
+
+{% set param_name_index = '_'+ name +'_sort_index' %}
+{% set param_name_count = '_'+ name +'_sort_count' %}
+{% set param_index = param_name_index in request.args.keys() %}
+{% set param_count = param_name_count in request.args.keys() %}
+{% set ns = namespace(order_index = '') %}
+{% set ns2 = namespace(order_count = '') %}
+{% set order_default = h.dge_default_facet_sort_by_facet(name) %}
+{% set sort_default = h.dge_default_facet_sort_order_facet(name) %}
+{% if sort_default == 'asc' %} {% set next_sort_default = 'desc' %} {% endif %} {% if sort_default == 'desc' %} {% set next_sort_default = 'asc' %} {% endif %}
+
+    {% if param_index %} {# if param for facet order exist, perform order urls  #}
+        {% set ns.order_index = request.args.get(param_name_index) %}
+        {% if ns.order_index == 'asc' %}
+             {% set que_index = h.dge_url_facet_order_param(q_url, param_name_index, order='desc' ) %}
+        {% elif ns.order_index == 'desc' %}
+            {% set que_index = h.dge_url_facet_order_param(q_url, param_name_index, order='asc' ) %}
+        {% else %}
+             {% set que_index = h.dge_url_facet_order_no_param(q_url, param_name_index, param_name_count, next_sort_default ) %}
+        {% endif %}
+    {% else %}{# no param, first order alphabetical ascending #}
+        {% set que_index = h.dge_url_facet_order_no_param(q_url, param_name_index, param_name_count, next_sort_default ) %}
+    {% endif %}
+
+    {% if param_count %} {# if param for facet order exist, perform order urls  #}
+        {% set ns2.order_count = request.args.get(param_name_count) %}
+        {% if ns2.order_count == 'asc' %}
+            {% set que_count = h.dge_url_facet_order_param(q_url, param_name_count, order='desc' ) %}
+        {% elif ns2.order_count == 'desc' %}
+            {% set que_count = h.dge_url_facet_order_param(q_url, param_name_count, order='asc' ) %}
+        {% else %}
+            {% set que_count = h.dge_url_facet_order_no_param(q_url, param_name_count, param_name_index, next_sort_default ) %}
+        {% endif %}
+    {% else %}{# no param, first order count descending #}
+        {% set que_count = h.dge_url_facet_order_no_param(q_url, param_name_count, param_name_index, next_sort_default ) %}
+    {% endif %}
+    
+    {# if both parameters exists, order by default #}
+    {% if param_index and param_count %}
+        {% set ns.order_index = '' %}
+        {% set ns2.order_count = '' %}
+    {% endif %}
+
+        <div class="dge-order-facets">
+            <a class="order-facet-item order-alphabet {{ order_index }}" href="{{ h.url_for(controller ~'.search') }}{{ que_index }}">
+                {% if ns.order_index == '' and order_default == 'count' %} {# blank case, param no exist and by default is order by count #}
+                    <img src="/images/sort-text-inactive.svg" alt="sort text" class="sort-ico">
+                {% else %}
+                    {% if ns.order_index == '' or ns.order_index != 'asc' and ns.order_index != 'desc' %} {# param not exits or not valid, order by default #}
+                        {% set ns.order_index = h.dge_default_facet_sort_order_facet(name) %}
+                    {% endif %}
+                    {% if ns2.order_count != '' %} {% set ns.order_index = '' %}{% endif %}{# param not exits, but already ordered by count #}
+
+                    {% if ns.order_index == 'asc' %}
+                        <img src="/images/sort-text-order.svg" alt="A-Z" class="sort-ico">
+                    {% elif ns.order_index == 'desc' %}
+                        <img src="/images/sort-text-reverse.svg" alt="Z-A" class="sort-ico">
+                    {% else %}
+                        <img src="/images/sort-text-inactive.svg" alt="sort text" class="sort-ico">
+                    {% endif %}
+                {% endif %}
+            </a>
+
+            <a class="order-facet-item order-elements {{ order_count }}" href="{{ h.url_for(controller ~'.search') }}{{ que_count }}">
+                {% if ns2.order_count == '' and order_default == 'index' %} {# blank case, param no exist and by default is order by index #}
+                    <img src="/images/sort-number-inactive.svg" alt="sort number" class="sort-ico">
+                {% else %}
+                    {% if ns2.order_count == '' or ns2.order_count != 'asc' and ns2.order_count != 'desc'  %} {# param not exits or not valid, order by default #}
+                        {% set ns2.order_count = h.dge_default_facet_sort_order_facet(name) %}
+                    {% endif %}
+                    {% if ns.order_index != '' %} {% set ns2.order_count = '' %}{% endif %} {# param not exits, but already ordered by index #}
+                    {% if ns2.order_count == 'asc' %}
+                        <img src="/images/sort-number-order.svg" alt="1-9" class="sort-ico">
+                    {% elif ns2.order_count == 'desc' %}
+                        <img src="/images/sort-number-reverse.svg" alt="9-1" class="sort-ico">
+                    {% else %}
+                        <img src="/images/sort-number-inactive.svg" alt="sort number" class="sort-ico">
+                    {% endif %}
+                {% endif %}
+            </a>
+        </div>

@@ -6,6 +6,8 @@
 {% set is_search_content = 'sections_catalog' in request.args.keys() %}
 {% set rdf_file, csv_file, atom_file = h.dge_exported_catalog_files() %}
 {% set authorized_user = h.check_access('package_create') %}
+{% set query_string_url = request.environ.QUERY_STRING %}
+{% set controller = 'package' if dataset_type == 'dataset' else 'dgeDataservice' %}
 
 {% if (search_query) %}
   {% set dge_count_by_type_content_by_search = h.dge_count_by_type_content_by_search(current_lang,search_query) %}
@@ -99,7 +101,7 @@
 {% block catalog_description %}
 <div class="section-desc">
   {% if (not  search_query or facet_search or is_search_content ) %}
-    <p>{{ _('Discover the content to carry out the digital transformation of your business.') }}</p>
+    <p>{{ _('Discover datasets and data services offered by organizations and available for reuse.') }}</p>
   {% endif %}
   
 </div>
@@ -226,11 +228,15 @@
       
       
       {% if facet_search or is_search_content or (c.fields_grouped|length > 0 or search_query) and not (facet_search or is_search_content) %}
-        {% set controller = 'package' if dataset_type == 'dataset' else 'dgeDataservice' %}
+
         {% set q = "" %}
+        
         {% if (c.fields_grouped|length > 0 or search_query) and not (facet_search or is_search_content)  %}
           {% set q = "?q="+search_query if search_query else "" %}
-        {% endif %} 
+        {% endif %}
+        {% if q == '' %}
+          {% set q = q + h.dge_remove_additional_facet_fields() %}
+        {% endif %}
       <div class="badge-clear-all">
         <div class="link link--primary">
           <div class="field__item">
@@ -253,18 +259,67 @@
   </div>
 
   <div class="filters">
+    
     <div>
+      {% set q_url = "" + query_string_url %}
+
+      {% if 'access_type' in c.facet_titles and c.search_facets['access_type']['items']|length > 0 %}
+        {{ h.snippet(
+          'snippets/dge_facet_list.html',
+          title=c.facet_titles['access_type'],
+          name='access_type',
+          show_sort_facet=false,
+          facets_fields=c.fields_grouped,
+          facets_search=c.search_facets,
+          facets_translated=c.translated_fields,
+          controller=controller,
+          q_url=q_url
+        ) }}
+      {% endif %}
+
+      {# HVD - debe mostrarse siempre #}
+      {% if 'is_hvd' in c.facet_titles %}
+        {{ h.snippet(
+          'snippets/dge_facet_is_hvd.html',
+          title=c.facet_titles['is_hvd'],
+          name='is_hvd',
+          show_sort_facet=false
+        ) }}
+      {% endif %}
+
+      {{ h.snippet(
+        'snippets/dge_filters_search.html',
+        form_id='dataset-filters-search-form',
+        type='dataset',
+        query=c.q,
+        sorting=sorting,
+        sorting_selected=c.sort_by_selected,
+        count=c.page.item_count,
+        facets=facets,
+        show_empty=request.params,
+        error=c.query_error,
+        fields=h.dge_add_additional_facet_fields(c.fields, c.facet_titles),
+        dataset_type=dataset_type,
+        facet_titles=c.facet_titles
+      ) }}
+
       {% for facet in c.facet_titles %}
-        {% if facet == 'is_hvd' and c.search_facets[facet]['items']|length > 0 %}
-          {{ h.snippet('snippets/dge_facet_is_hvd.html', title=c.facet_titles[facet], name=facet, show_sort_facet=false) }}
-        {% endif %}
-      {% endfor %}
-      {{ h.snippet('snippets/dge_filters_search.html', form_id='dataset-filters-search-form', type='dataset', query=c.q, sorting=sorting, sorting_selected=c.sort_by_selected, count=c.page.item_count, facets=facets, show_empty=request.params, error=c.query_error, fields=h.dge_add_additional_facet_fields(c.fields, c.facet_titles), dataset_type=dataset_type, facet_titles=c.facet_titles) }}
-      {% for facet in c.facet_titles %}
-        {% if facet != 'is_hvd' and c.search_facets[facet]['items']|length > 0 %}
-          {{ h.snippet('snippets/dge_facet_list.html', title=c.facet_titles[facet],
-              name=facet, show_sort_facet=false, facets_fields=c.fields_grouped,
-              facets_search=c.search_facets, facets_translated=c.translated_fields) }}
+        {% if facet != 'is_hvd'
+              and facet != 'access_type'
+              and c.search_facets[facet]['items']|length > 0 %}
+
+          {{ h.snippet(
+            'snippets/dge_facet_list.html',
+            title=c.facet_titles[facet],
+            name=facet,
+            show_sort_facet=true,
+            facets_fields=c.fields_grouped,
+            facets_search=c.search_facets,
+            facets_translated=c.translated_fields,
+            controller=controller,
+            q_url=q_url
+          ) }}
+
         {% endif %}
       {% endfor %}
     </div>

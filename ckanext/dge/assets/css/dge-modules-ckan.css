@@ -517,7 +517,7 @@ footer.site-footer {
     width: 1.5rem;
     min-width: 1.5rem;
     height: 1.5rem; }
-    .data--type__icon--md.data--type-hvd {
+    .data--type__icon--md.data--type-hvd, .data--type__icon--md.data--type-nti {
       width: 2rem;
       min-width: 2rem;
       height: 2rem; }
@@ -534,6 +534,14 @@ footer.site-footer {
       height: 2.3rem;
       padding: 0.5rem;
       background-color: var(--third-50); }
+    .data--type__icon--lg.data--type-nti {
+      width: 2.3rem;
+      min-width: 2.3rem;
+      height: 2.3rem;
+      padding: 0.5rem;
+      background-color: var(--light-gray); }
+    .data--type__icon--lg.data--type-protected {
+      background-color: #ffcfcf; }
 
 .dataset-private {
   display: flex;

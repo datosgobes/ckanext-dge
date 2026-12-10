@@ -221,9 +221,9 @@ dge-modules-bxslider-css:
   output: ckanext-dge/%(version)s-dge-modules-bxslider.css
   contents:
     - css/dge-modules-bxslider.css
-  extra:  
+  extra:
     preload:
-      - base/main  
+      - base/main
 
 dge-sparql-css:
   output: ckanext-dge/%(version)s-dge-sparql.css
@@ -293,7 +293,7 @@ dge-jquery-js:
     - js/swagger/lib/handlebars-2.0.0.js
     - js/swagger/lib/underscore-min.js
     - js/swagger/lib/backbone-min.js
-  extra:  
+  extra:
     preload:
       - base/main
 
@@ -316,7 +316,7 @@ dge-jquery2-js:
     - js/swagger/lib/marked.js
     - js/swagger/lib/swagger-oauth.js
     - js/swagger/dge_swagger.js
-  extra:  
+  extra:
     preload:
       - base/main
 
@@ -325,7 +325,7 @@ dge-swagger-lang-ca-js:
   output: ckanext-dge/%(version)s-dge-swagger-lang-ca.js
   contents:
     - js/swagger/lang/ca.js
-  extra:  
+  extra:
     preload:
       - base/main
 
@@ -334,7 +334,7 @@ dge-swagger-lang-en-js:
   output: ckanext-dge/%(version)s-dge-swagger-lang-en.js
   contents:
     - js/swagger/lang/en.js
-  extra:  
+  extra:
     preload:
       - base/main
 
@@ -343,7 +343,7 @@ dge-swagger-lang-es-js:
   output: ckanext-dge/%(version)s-dge-swagger-lang-es.js
   contents:
     - js/swagger/lang/es.js
-  extra:  
+  extra:
     preload:
       - base/main
 
@@ -352,7 +352,7 @@ dge-swagger-lang-eu-js:
   output: ckanext-dge/%(version)s-dge-swagger-lang-eu.js
   contents:
     - js/swagger/lang/eu.js
-  extra:  
+  extra:
     preload:
       - base/main
 
@@ -361,7 +361,7 @@ dge-swagger-lang-fr-js:
   output: ckanext-dge/%(version)s-dge-swagger-lang-fr.js
   contents:
     - js/swagger/lang/fr.js
-  extra:  
+  extra:
     preload:
       - base/main
 
@@ -370,7 +370,7 @@ dge-swagger-lang-gl-js:
   output: ckanext-dge/%(version)s-dge-swagger-lang-gl.js
   contents:
     - js/swagger/lang/gl.js
-  extra:  
+  extra:
     preload:
       - base/main
 
@@ -379,7 +379,7 @@ dge-swagger-lang-it-js:
   output: ckanext-dge/%(version)s-dge-swagger-lang-it.js
   contents:
     - js/swagger/lang/it.js
-  extra:  
+  extra:
     preload:
       - base/main
 
@@ -388,7 +388,7 @@ dge-swagger-lang-ja-js:
   output: ckanext-dge/%(version)s-dge-swagger-lang-ja.js
   contents:
     - js/swagger/lang/ja.js
-  extra:  
+  extra:
     preload:
       - base/main
 
@@ -397,7 +397,7 @@ dge-swagger-lang-pl-js:
   output: ckanext-dge/%(version)s-dge-swagger-lang-pl.js
   contents:
     - js/swagger/lang/pl.js
-  extra:  
+  extra:
     preload:
       - base/main
 
@@ -406,7 +406,7 @@ dge-swagger-lang-pt-js:
   output: ckanext-dge/%(version)s-dge-swagger-lang-pt.js
   contents:
     - js/swagger/lang/pt.js
-  extra:  
+  extra:
     preload:
       - base/main
 
@@ -415,7 +415,7 @@ dge-swagger-lang-ru-js:
   output: ckanext-dge/%(version)s-dge-swagger-lang-ru.js
   contents:
     - js/swagger/lang/ru.js
-  extra:  
+  extra:
     preload:
       - base/main
 
@@ -424,7 +424,7 @@ dge-swagger-lang-tr-js:
   output: ckanext-dge/%(version)s-dge-swagger-lang-tr.js
   contents:
     - js/swagger/lang/tr.js
-  extra:  
+  extra:
     preload:
       - base/main
 
@@ -433,7 +433,7 @@ dge-swagger-lang-zh-cn-js:
   output: ckanext-dge/%(version)s-dge-swagger-lang-zh-cn.js
   contents:
     - js/swagger/lang/zh-cn.js
-  extra:  
+  extra:
     preload:
       - base/main
 
@@ -658,6 +658,15 @@ dge-rdf-config-form-js:
   output: ckanext-dge/%(version)s-dge-rdf-config-form.js
   contents:
     - js/dge-rdf-config-form.js
+  extra:
+    preload:
+      - base/main
+
+dge-creators-js:
+  filter: rjsmin
+  output: ckanext-dge/%(version)s-dge-creators.js
+  contents:
+    - js/dge-creators.js
   extra:
     preload:
       - base/main

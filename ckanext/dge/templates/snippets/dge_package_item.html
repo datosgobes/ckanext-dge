@@ -27,12 +27,20 @@ Example:
         <div class="dataset-content">
           {% block heading %}
             <div class="dge-list__title dataset-heading">
-              {% set is_hvd = h.dge_is_hvd(package) %}
-              <span class="data--type__icon data--type__icon--md data--type-{{'hvd' if is_hvd else 'standard'}}">
-                <img
-                  src="{{ h.url_for_static('/images/SVG/' + ('hvd' if is_hvd else 'standard') + '-' + package.type + '.svg') }}"
-                  alt="{{ _(('HVD ' if is_hvd else 'Standard ') + package.type | capitalize) }}">
-              </span>
+              {% set editorial_alt = False %}
+              {% set editorial_icon = False %}
+              {% set editorial_class = False %}
+              {% set editorial_note = h.dge_get_editorial_note(package) %}
+              {% if editorial_note %}
+                {% set editorial_alt = h.dge_get_editorial_alt(package.type, editorial_note) %}
+                {% set editorial_icon = h.dge_get_editorial_icon(package.type, editorial_note) %}
+                {% set editorial_class = h.dge_get_editorial_class(editorial_note) %}
+              {% endif %}
+              {% if (editorial_alt and editorial_icon and editorial_class) %}
+                <span class="data--type__icon data--type__icon--md data--type-{{editorial_class}}">
+                  <img src="{{ h.url_for_static('/images/SVG/' + editorial_icon) }}" alt="{{ _(editorial_alt) }}">
+                </span>
+              {% endif %}
               
               {% block heading_title %}
                 {% if (title_language and title) %}

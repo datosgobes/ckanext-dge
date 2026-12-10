@@ -30,7 +30,7 @@ import ckan.lib.base as base
 import ckan.plugins.toolkit as toolkit
 from ckan.common import c, request
 import ckan.model as model
-from ckanext.dcat.utils import check_access_header
+from ckanext.dcat.utils import check_access_header, url_to_rdflib_format
 
 
 log = logging.getLogger(__name__)
@@ -42,6 +42,7 @@ CONTENT_TYPES = {
     'n3': 'text/n3',
     'ttl': 'text/turtle',
     'jsonld': 'application/ld+json',
+    'json-ld': 'application/ld+json',
     'csv': 'text/csv'
 }
 
@@ -192,7 +193,7 @@ def read_package(_id,_format):
             {'Content-type': CONTENT_TYPES[_format]})
         try:
             result = toolkit.get_action('dge_harvest_package_show')({}, {'id': _id,
-                                                                         'format': _format})
+                                                                         'format': url_to_rdflib_format(_format)})
         except toolkit.ObjectNotFound:
             toolkit.abort(404)
 

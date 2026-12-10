@@ -624,7 +624,7 @@ msgid "Entity"
 msgstr ""
 
 #: ckanext/dge/templates/package/search.html:50
-msgid "Discover the content to carry out the digital transformation of your business."
+msgid "Discover datasets and data services offered by organizations and available for reuse."
 msgstr ""
 
 #: ckanext/ckanext-dge/ckanext/dge/templates/source/search.html:54
@@ -1200,6 +1200,18 @@ msgstr ""
 #: ckanext/dge/templates/header.html:198
 #: ckanext/dge/templates/footer.html:78
 msgid "Sectors"
+msgstr ""
+
+#: ckanext/ckanext-dge/ckanext/dge/plugin.py:180
+msgid "Sector"
+msgstr ""
+
+#: ckanext/ckanext-dge/ckanext/dge/templates/package/snippets/dge_dataset_information.html:52
+msgid "Sectors - Categories"
+msgstr ""
+
+#: ckanext/ckanext-dge/ckanext/dge/templates/package/snippets/dge_dataset_information.html:52
+msgid "Themes"
 msgstr ""
 
 #: ckanext/dge/templates/footer.html:203
@@ -1912,6 +1924,7 @@ msgid_plural "{number} datasets found"
 msgstr[0] ""
 msgstr[1] ""
 
+#: ckanext/dge/templates/header.html:136
 #: ckanext/dge/templates/snippets/dge_catalog_downloads.html:9
 msgid "Data catalogue"
 msgstr ""

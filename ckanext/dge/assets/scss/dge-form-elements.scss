@@ -463,3 +463,35 @@ blockquote {
       color: var(--alert-success-color-drupal);
     }
 }
+/* Separator lines */
+.separator {
+  position: relative;
+  width: 1px;
+  display: block;
+  text-align: center;
+  margin: auto 0rem;
+  height: 1.5rem;
+
+  &--vertical {
+    border-left: 1px solid var(--background-dark-gray);
+  }
+}
+
+.creator-separator {
+  border: 0;
+  border-top: 1px solid var(--background-dark-gray);
+  margin: 0;
+}
+
+.more-creators {
+  border-top: 1px solid var(--background-dark-gray);
+  padding-top: 0.75rem;
+}
+
+.creators-read-more__bottom {
+  position: static;
+  bottom: auto;
+  width: 100%;
+  padding-top: 0.75rem;
+  background-image: none;
+}

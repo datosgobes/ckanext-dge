@@ -146,6 +146,37 @@ input[type="checkbox"]:checked {
     text-align: center;
   }
 }
+.facet-is-hvd {
+  min-width: 0;
+  margin: 1rem 0 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.facet-is-hvd__option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 1.5rem;
+}
+
+.facet-is-hvd__label {
+  margin: 0;
+  cursor: pointer;
+}
+
+input[type="checkbox"].facet-is-hvd__control {
+  position: relative;
+  flex: 0 0 1.5rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0 !important;
+  &::before{
+    top:0;
+  }
+} 
+
 #field-main-search,
 #search_bar {
   padding-right: 38px;
@@ -886,9 +917,15 @@ input[type="time"] {
 .control-group.warning select:focus,
 .control-group.warning textarea:focus {
   border-color: #a47e3c;
-  -webkit-box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075), 0 0 6px #dbc59e;
-  -moz-box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075), 0 0 6px #dbc59e;
-  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075), 0 0 6px #dbc59e;
+  -webkit-box-shadow:
+    inset 0 1px 1px rgba(0, 0, 0, 0.075),
+    0 0 6px #dbc59e;
+  -moz-box-shadow:
+    inset 0 1px 1px rgba(0, 0, 0, 0.075),
+    0 0 6px #dbc59e;
+  box-shadow:
+    inset 0 1px 1px rgba(0, 0, 0, 0.075),
+    0 0 6px #dbc59e;
 }
 .control-group.warning .input-prepend .add-on,
 .control-group.warning .input-append .add-on {
@@ -930,9 +967,15 @@ input[type="time"] {
 .control-group.error textarea:focus,
 .form-group.error textarea:focus {
   border-color: #954143;
-  -webkit-box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075), 0 0 6px #d49b9d;
-  -moz-box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075), 0 0 6px #d49b9d;
-  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075), 0 0 6px #d49b9d;
+  -webkit-box-shadow:
+    inset 0 1px 1px rgba(0, 0, 0, 0.075),
+    0 0 6px #d49b9d;
+  -moz-box-shadow:
+    inset 0 1px 1px rgba(0, 0, 0, 0.075),
+    0 0 6px #d49b9d;
+  box-shadow:
+    inset 0 1px 1px rgba(0, 0, 0, 0.075),
+    0 0 6px #d49b9d;
 }
 .control-group.error .input-prepend .add-on,
 .control-group.error .input-append .add-on {
@@ -964,9 +1007,15 @@ input[type="time"] {
 .control-group.success select:focus,
 .control-group.success textarea:focus {
   border-color: var(--alert-success-hover-color);
-  -webkit-box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075), 0 0 6px #7aba7b;
-  -moz-box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075), 0 0 6px #7aba7b;
-  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075), 0 0 6px #7aba7b;
+  -webkit-box-shadow:
+    inset 0 1px 1px rgba(0, 0, 0, 0.075),
+    0 0 6px #7aba7b;
+  -moz-box-shadow:
+    inset 0 1px 1px rgba(0, 0, 0, 0.075),
+    0 0 6px #7aba7b;
+  box-shadow:
+    inset 0 1px 1px rgba(0, 0, 0, 0.075),
+    0 0 6px #7aba7b;
 }
 .control-group.success .input-prepend .add-on,
 .control-group.success .input-append .add-on {
@@ -998,11 +1047,15 @@ input[type="time"] {
 .control-group.info select:focus,
 .control-group.info textarea:focus {
   border-color: var(--alert-info-hover-color);
-  -webkit-box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075),
+  -webkit-box-shadow:
+    inset 0 1px 1px rgba(0, 0, 0, 0.075),
     0 0 6px var(--alert-info-bg);
-  -moz-box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075),
+  -moz-box-shadow:
+    inset 0 1px 1px rgba(0, 0, 0, 0.075),
     0 0 6px var(--alert-info-bg);
-  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075), 0 0 6px var(--alert-info-bg);
+  box-shadow:
+    inset 0 1px 1px rgba(0, 0, 0, 0.075),
+    0 0 6px var(--alert-info-bg);
 }
 .control-group.info .input-prepend .add-on,
 .control-group.info .input-append .add-on {
@@ -2052,7 +2105,9 @@ input[type="button"].btn-block {
   border: 1px solid var(--primary-500);
   border-radius: var(--border-radius);
   background-color: var(--white);
-  transition: 0.2s color, 0.2s background-color;
+  transition:
+    0.2s color,
+    0.2s background-color;
   &:hover,
   &:active {
     color: var(--white);
@@ -2434,12 +2489,18 @@ input[type="submit"].btn.btn-mini {
 .btn-group > .btn + .dropdown-toggle {
   padding-left: 8px;
   padding-right: 8px;
-  -webkit-box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.125),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 1px 2px rgba(0, 0, 0, 0.05);
-  -moz-box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.125),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 1px 2px rgba(0, 0, 0, 0.05);
-  box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.125),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 1px 2px rgba(0, 0, 0, 0.05);
+  -webkit-box-shadow:
+    inset 1px 0 0 rgba(255, 255, 255, 0.125),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 1px 2px rgba(0, 0, 0, 0.05);
+  -moz-box-shadow:
+    inset 1px 0 0 rgba(255, 255, 255, 0.125),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 1px 2px rgba(0, 0, 0, 0.05);
+  box-shadow:
+    inset 1px 0 0 rgba(255, 255, 255, 0.125),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 1px 2px rgba(0, 0, 0, 0.05);
   *padding-top: 5px;
   *padding-bottom: 5px;
 }
@@ -2461,11 +2522,15 @@ input[type="submit"].btn.btn-mini {
 }
 .btn-group.open .dropdown-toggle {
   background-image: none;
-  -webkit-box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.15),
+  -webkit-box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.15),
     0 1px 2px rgba(0, 0, 0, 0.05);
-  -moz-box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.15),
+  -moz-box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.15),
     0 1px 2px rgba(0, 0, 0, 0.05);
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.15), 0 1px 2px rgba(0, 0, 0, 0.05);
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.15),
+    0 1px 2px rgba(0, 0, 0, 0.05);
 }
 .btn-group.open .btn.dropdown-toggle {
   background-color: #eaeaea;
@@ -3151,11 +3216,14 @@ input[type="submit"].btn.btn-mini {
   *background-color: #e5e5e5;
   /* Darken IE7 buttons by default so they stand out more given they won't have borders */
   filter: progid:DXImageTransform.Microsoft.gradient(enabled = false);
-  -webkit-box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1),
+  -webkit-box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
     0 1px 0 rgba(255, 255, 255, 0.075);
-  -moz-box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1),
+  -moz-box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
     0 1px 0 rgba(255, 255, 255, 0.075);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1),
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
     0 1px 0 rgba(255, 255, 255, 0.075);
 }
 .navbar .btn-navbar:hover,
@@ -3348,11 +3416,14 @@ input[type="submit"].btn.btn-mini {
   color: #ffffff;
   background-color: #515151;
   border-color: #111111;
-  -webkit-box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1),
+  -webkit-box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.1),
     0 1px 0 rgba(255, 255, 255, 0.15);
-  -moz-box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1),
+  -moz-box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.1),
     0 1px 0 rgba(255, 255, 255, 0.15);
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1),
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.1),
     0 1px 0 rgba(255, 255, 255, 0.15);
   -webkit-transition: none;
   -moz-transition: none;
@@ -3498,10 +3569,18 @@ input[type="submit"].btn.btn-mini {
   outline: none;
 }
 .modal.fade {
-  -webkit-transition: opacity 0.3s linear, top 0.3s ease-out;
-  -moz-transition: opacity 0.3s linear, top 0.3s ease-out;
-  -o-transition: opacity 0.3s linear, top 0.3s ease-out;
-  transition: opacity 0.3s linear, top 0.3s ease-out;
+  -webkit-transition:
+    opacity 0.3s linear,
+    top 0.3s ease-out;
+  -moz-transition:
+    opacity 0.3s linear,
+    top 0.3s ease-out;
+  -o-transition:
+    opacity 0.3s linear,
+    top 0.3s ease-out;
+  transition:
+    opacity 0.3s linear,
+    top 0.3s ease-out;
   top: -25%;
 }
 .modal.fade.in {
@@ -3549,7 +3628,9 @@ input[type="submit"].btn.btn-mini {
     border: 1px solid var(--primary-700);
     color: var(--primary-700);
     background-color: transparent;
-    transition: 0.2s color, 0.2s background-color;
+    transition:
+      0.2s color,
+      0.2s background-color;
     &:hover {
       color: var(--white);
       background-color: var(--primary-700);
@@ -3896,11 +3977,14 @@ a.thumbnail:focus {
   transition: width 0.6s ease;
 }
 .progress .bar + .bar {
-  -webkit-box-shadow: inset 1px 0 0 rgba(0, 0, 0, 0.15),
+  -webkit-box-shadow:
+    inset 1px 0 0 rgba(0, 0, 0, 0.15),
     inset 0 -1px 0 rgba(0, 0, 0, 0.15);
-  -moz-box-shadow: inset 1px 0 0 rgba(0, 0, 0, 0.15),
+  -moz-box-shadow:
+    inset 1px 0 0 rgba(0, 0, 0, 0.15),
     inset 0 -1px 0 rgba(0, 0, 0, 0.15);
-  box-shadow: inset 1px 0 0 rgba(0, 0, 0, 0.15),
+  box-shadow:
+    inset 1px 0 0 rgba(0, 0, 0, 0.15),
     inset 0 -1px 0 rgba(0, 0, 0, 0.15);
 }
 .progress-striped .bar {
@@ -4921,11 +5005,14 @@ a.thumbnail:focus {
     margin: 10px 0;
     border-top: 1px solid #f2f2f2;
     border-bottom: 1px solid #f2f2f2;
-    -webkit-box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    -webkit-box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.1),
       0 1px 0 rgba(255, 255, 255, 0.1);
-    -moz-box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    -moz-box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.1),
       0 1px 0 rgba(255, 255, 255, 0.1);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.1),
       0 1px 0 rgba(255, 255, 255, 0.1);
   }
   .navbar-inverse .nav-collapse .navbar-form,
@@ -6299,11 +6386,14 @@ input[type="checkbox"]:hover {
   outline: 0;
   outline: thin dotted \9;
   /* IE6-9 */
-  -webkit-box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075),
+  -webkit-box-shadow:
+    inset 0 1px 1px rgba(0, 0, 0, 0.075),
     0 0 8px rgba(82, 168, 236, 0.6);
-  -moz-box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075),
+  -moz-box-shadow:
+    inset 0 1px 1px rgba(0, 0, 0, 0.075),
     0 0 8px rgba(82, 168, 236, 0.6);
-  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075),
+  box-shadow:
+    inset 0 1px 1px rgba(0, 0, 0, 0.075),
     0 0 8px rgba(82, 168, 236, 0.6);
 }
 .select2-drop {
@@ -6355,7 +6445,9 @@ input[type="checkbox"]:hover {
     &:hover {
       color: var(--white);
       background-color: var(--primary-500);
-      transition: 0.2s color, 0.2s background-color;
+      transition:
+        0.2s color,
+        0.2s background-color;
     }
   }
   & + .btn-default + .btn-default {
@@ -6365,7 +6457,9 @@ input[type="checkbox"]:hover {
     &:hover {
       color: var(--white);
       background-color: var(--primary-500);
-      transition: 0.2s color, 0.2s background-color;
+      transition:
+        0.2s color,
+        0.2s background-color;
     }
   }
 }
@@ -6373,7 +6467,9 @@ input[type="checkbox"]:hover {
 .js .image-upload #field-image-upload:hover + .btn-default + .btn-default {
   color: var(--white);
   background-color: var(--primary-500);
-  transition: 0.2s color, 0.2s background-color;
+  transition:
+    0.2s color,
+    0.2s background-color;
 }
 .js .image-upload .controls {
   position: relative;
@@ -8481,6 +8577,37 @@ input {
     }
     .controls {
       width: 100%;
+    }
+  }
+}
+
+//Iconos de ordenación de facetas
+
+.custom_sort {
+  margin-top: 1rem;
+  .custom-sort-header {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: nowrap;
+    margin-bottom: 0.5rem;
+    h2 {
+      margin: 0 0 0 0 !important;
+    }
+    .dge-order-facets {
+      display: flex;
+      flex-direction: row;
+      gap: 0.5rem;
+      flex-wrap: nowrap;
+      .order-facet-item {
+        width: 24px;
+        height: 24px;
+        .sort-ico {
+          width: 24px;
+          height: 24px;
+        }
+      }
     }
   }
 }

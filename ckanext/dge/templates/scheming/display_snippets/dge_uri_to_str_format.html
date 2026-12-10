@@ -3,6 +3,16 @@
   <ul>
     <li><a href="{{ format_value }}" target="_blank">{{ format_str if format_str else format_value }}</a></li>
   </ul>
+{% elif is_dct_format %}
+  {% if format_str != format_value %}
+    <ul>
+      <li>{{ format_str }}</li>
+    </ul>
+  {% else %}
+    <ul>
+      <li>{{ res_format_value }}</li>
+    </ul>
+  {% endif %}
 {% else %}
   <ul>
     <li>{{ format_str if format_str else format_value }}</li>

@@ -73,6 +73,9 @@
                       {{ facets.translated_fields[(field,value)] }}
                     {%- else -%}
                       {%- set item, lang = h.dge_searched_facet_item_filter(search_facets_items, 'name', 'display_name', value, field) -%}
+                      {%- if field == 'access_type' -%}
+                        {%- set item = _(item) -%}
+                      {%- endif -%}
                       {%- if lang -%}<span lang="{{ lang }}" xml:lang="{{ lang }}">{%- endif -%}
                       {{ item }}
                       {%- if lang -%}</span>{%- endif -%}

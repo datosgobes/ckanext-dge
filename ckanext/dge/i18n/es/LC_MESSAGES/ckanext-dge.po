@@ -201,6 +201,26 @@ msgstr "MENSUAL"
 msgid "Blog"
 msgstr ""
 
+#: ckanext/dge/templates/footer.html:138
+#: ckanext/dge/templates/header.html:267
+msgid "Videos"
+msgstr "Vídeos"
+
+#: ckanext/dge/templates/footer.html:138
+#: ckanext/dge/templates/header.html:267
+msgid "Training materials"
+msgstr "Materiales formativos"
+
+#: ckanext/dge/templates/footer.html:138
+#: ckanext/dge/templates/header.html:267
+msgid "Guides and reports"
+msgstr "Guías e informes"
+
+#: ckanext/dge/templates/footer.html:138
+#: ckanext/dge/templates/header.html:267
+msgid "Regulations"
+msgstr "Normativa"
+
 #: ckanext/dge/templates/package/snippets/dge_resource_item.html:56
 #: ckanext/dge/templates/scheming/package/resource_read.html:97
 msgid "Bytes"
@@ -346,10 +366,6 @@ msgstr "Actualidad"
 #: ckanext/dge/templates/header.html:133
 msgid "Data"
 msgstr "Datos"
-
-#: ckanext/dge/templates/header.html:136
-msgid "Open data catalogue"
-msgstr "Catálogo de datos abiertos"
 
 #: ckanext/dge/templates/header.html:139
 msgid "Data request"
@@ -628,6 +644,10 @@ msgstr "Cada {time_value} {time_unit}"
 msgid "High-Value Dataset"
 msgstr "Conjuntos de datos de alto valor"
 
+#: ckanext/dge/plugin.py:168
+msgid "High-Value Datasets (HVD)"
+msgstr "Datos de alto valor (HVD)"
+
 #: ckanext/dge_dataservice/plugin.py:65
 msgid "High-Value Dataservice"
 msgstr "Servicios de datos de alto valor"
@@ -685,8 +705,8 @@ msgid "Entity"
 msgstr "Entidad"
 
 #: ckanext/dge/templates/package/search.html:50
-msgid "Discover the content to carry out the digital transformation of your business."
-msgstr "Descubre conjuntos de datos abiertos por las organizaciones y dispuestos para su reutilización"
+msgid "Discover datasets and data services offered by organizations and available for reuse."
+msgstr "Descubre conjuntos y servicios de datos ofrecidos por las organizaciones y dispuestos para su reutilización."
 
 #: ckanext/ckanext-dge/ckanext/dge/templates/source/search.html:54
 msgid "Harvest description."
@@ -1097,6 +1117,19 @@ msgstr "Ordenar por resultados"
 msgid "Organization"
 msgstr "Navegación"
 
+#: ckanext/dge/plugin.py:179
+msgid "Access type"
+msgstr "Tipo de acceso"
+
+
+#: ckanext/dge/plugin.py:179
+msgid "Open"
+msgstr "Abierto"
+
+#: ckanext/dge/plugin.py:179
+msgid "Protected"
+msgstr "Protegido"
+
 #: ckanext/dge/templates/organization/index.html:5
 #: ckanext/dge/templates/organization/index.html:8
 #, fuzzy
@@ -1248,6 +1281,18 @@ msgstr ""
 #: ckanext/dge/templates/footer.html:78
 msgid "Sectors"
 msgstr "Sectores"
+
+#: ckanext/ckanext-dge/ckanext/dge/plugin.py:180
+msgid "Sector"
+msgstr "Sector"
+
+#: ckanext/ckanext-dge/ckanext/dge/templates/package/snippets/dge_dataset_information.html:52
+msgid "Sectors - Categories"
+msgstr "Sectores - Categorías"
+
+#: ckanext/ckanext-dge/ckanext/dge/templates/package/snippets/dge_dataset_information.html:52
+msgid "Themes"
+msgstr "Temáticas"
 
 #: ckanext/dge/templates/footer.html:203
 #, fuzzy
@@ -2124,7 +2169,7 @@ msgstr "Leer más"
 
 #: ckanext/dge/templates/snippets/dge_add_dataset.html:8
 msgid "Add Dataservice"
-msgstr "Agrega Servicio de datos"
+msgstr "Agrega servicio de datos"
 
 #: ckanext/dge/templates/snippets/dge_facet_is_hvd.html:61
 msgid "Yes"
@@ -2200,6 +2245,7 @@ msgstr "Suscríbete por e-mail a las últimas noticias de datos.gob.es."
 msgid "Unsubscribe from the data.gob.es bulletin"
 msgstr "Darse de baja del boletín data.gob.es"
 
+#: ckanext/dge/templates/header.html:136
 #: ckanext/dge/templates/snippets/dge_catalog_downloads.html:9
 msgid "Data catalogue"
 msgstr "Catálogo de datos"
@@ -2428,7 +2474,11 @@ msgstr "Distribuciones asignadas para el conjunto de datos actual"
 
 #: ckanext-dge/ckanext/dge/templates/package/confirm_delete.html:20
 msgid "Cannot delete the dataservice because it is currently serving datasets on the portal."
-msgstr "No se puede eliminar el servicio de datos, actualmente sirve conjuntos de datos en el portal"
+msgstr "No se puede eliminar el servicio de datos, actualmente sirve conjuntos de datos en el portal."
+
+#: ckanext-dge/ckanext/dge/templates/package/confirm_delete.html:22
+msgid "Cannot delete the dataset because it is currently linked to a data service in the portal."
+msgstr "No se puede eliminar el conjunto de datos, actualmente está relacionado con un servicio de datos en el portal."
 
 #: ckanext-dge/ckanext/dge/templates/package/confirm_delete.html:22
 msgid "Cannot delete the dataset because it is currently linked to a data service in the portal."

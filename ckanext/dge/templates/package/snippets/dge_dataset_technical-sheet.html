@@ -44,13 +44,13 @@
                       </tr>
                     {% endif %}
 
-                    {% if pkg_dict.another_identifier and dict_fields[inc_dict.another_identifier] %}
+                    {% if pkg_dict.another_identifier and dict_fields[inc_dict.another_identifier] and h.dge_has_non_key_initiative(pkg_dict.another_identifier) %}
                       <tr>
                         <th class="large text--color-primary-dark">
                           {{ h.scheming_language_text(dict_fields[inc_dict.another_identifier].label) }}
                         </th>
                         <td>
-                          {% snippet 'scheming/display_snippets/dge_multiple_text.html',
+                          {% snippet 'scheming/display_snippets/dge_multiple_another_identifier.html',
                           data=pkg_dict, field=dict_fields[inc_dict.another_identifier] %}
                         </td>
                       </tr>

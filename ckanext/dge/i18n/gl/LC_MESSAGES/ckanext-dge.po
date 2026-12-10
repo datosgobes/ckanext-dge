@@ -202,6 +202,26 @@ msgstr "MENSUAL"
 msgid "Blog"
 msgstr ""
 
+#: ckanext/dge/templates/footer.html:138
+#: ckanext/dge/templates/header.html:267
+msgid "Videos"
+msgstr "Vídeos"
+
+#: ckanext/dge/templates/footer.html:138
+#: ckanext/dge/templates/header.html:267
+msgid "Training materials"
+msgstr "Materiais formativos"
+
+#: ckanext/dge/templates/footer.html:138
+#: ckanext/dge/templates/header.html:267
+msgid "Guides and reports"
+msgstr "Guías e informes"
+
+#: ckanext/dge/templates/footer.html:138
+#: ckanext/dge/templates/header.html:267
+msgid "Regulations"
+msgstr "Normativa"
+
 #: ckanext/dge/templates/package/snippets/dge_resource_item.html:56
 #: ckanext/dge/templates/scheming/package/resource_read.html:97
 msgid "Bytes"
@@ -346,10 +366,6 @@ msgstr "Actualidade"
 #: ckanext/dge/templates/header.html:133
 msgid "Data"
 msgstr "Datos"
-
-#: ckanext/dge/templates/header.html:136
-msgid "Open data catalogue"
-msgstr "Catálogo de datos abertos"
 
 #: ckanext/dge/templates/header.html:139
 msgid "Data request"
@@ -629,6 +645,10 @@ msgstr "Cada {time_value} {time_unit}"
 msgid "High-Value Dataset"
 msgstr "Conxuntos de datos de alto valor"
 
+#: ckanext/dge/plugin.py:168
+msgid "High-Value Datasets (HVD)"
+msgstr "Datos de alto valor (HVD)"
+
 #: ckanext/dge_dataservice/plugin.py:65
 msgid "High-Value Dataservice"
 msgstr "Servizos de datos de alto valor"
@@ -686,8 +706,8 @@ msgid "Entity"
 msgstr "Entidade"
 
 #: ckanext/dge/templates/package/search.html:50
-msgid "Discover the content to carry out the digital transformation of your business."
-msgstr "Descobre conxuntos de datos abertos polas organizacións e dispostos para a súa reutilización"
+msgid "Discover datasets and data services offered by organizations and available for reuse."
+msgstr "Descubre conxuntos e servizos de datos ofrecidos polas organizacións e dispostos para a súa reutilización."
 
 #: ckanext/ckanext-dge/ckanext/dge/templates/source/search.html:54
 msgid "Harvest description."
@@ -1096,6 +1116,18 @@ msgstr "Ordenar por resultados"
 msgid "Organization"
 msgstr "Navegación"
 
+#: ckanext/dge/plugin.py:179
+msgid "Access type"
+msgstr "Tipo de acceso"
+
+#: ckanext/dge/plugin.py:179
+msgid "Open"
+msgstr "Aberto"
+
+#: ckanext/dge/plugin.py:179
+msgid "Protected"
+msgstr "Protexido"
+
 #: ckanext/dge/templates/organization/index.html:5
 #: ckanext/dge/templates/organization/index.html:8
 #, fuzzy
@@ -1247,6 +1279,18 @@ msgstr "Procurar organizacións..."
 #: ckanext/dge/templates/footer.html:78
 msgid "Sectors"
 msgstr "Sectores"
+
+#: ckanext/ckanext-dge/ckanext/dge/plugin.py:180
+msgid "Sector"
+msgstr "Sector"
+
+#: ckanext/ckanext-dge/ckanext/dge/templates/package/snippets/dge_dataset_information.html:52
+msgid "Sectors - Categories"
+msgstr "Sectores - Categorías"
+
+#: ckanext/ckanext-dge/ckanext/dge/templates/package/snippets/dge_dataset_information.html:52
+msgid "Themes"
+msgstr "Temáticas"
 
 #: ckanext/dge/templates/footer.html:203
 msgid "See Aporta Initiative"
@@ -2123,7 +2167,7 @@ msgstr "Ler máis"
 
 #: ckanext/dge/templates/snippets/dge_add_dataset.html:8
 msgid "Add Dataservice"
-msgstr "Engade Servizo de datos"
+msgstr "Engade servizo de datos"
 
 #: ckanext/dge/templates/snippets/dge_facet_is_hvd.html:61
 msgid "Yes"
@@ -2214,6 +2258,7 @@ msgid_plural "{number} datasets found"
 msgstr[0] "Atopouse {number} conxunto de datos"
 msgstr[1] "Atopáronse {number} conxuntos de datos"
 
+#: ckanext/dge/templates/header.html:136
 #: ckanext/dge/templates/snippets/dge_catalog_downloads.html:9
 msgid "Data catalogue"
 msgstr "Catálogo de datos"

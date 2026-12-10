@@ -72,7 +72,6 @@ DATASET_INFORMATION_INFO_FIELDS = [
 
 DATASET_TECHNICAL_SHEET_INFO_FIELDS = [
     'identifier',
-    'another_identifier',
     'modified_date',
     'issued_date',
     'spatial_resolution_in_meters',
@@ -103,6 +102,10 @@ DATASET_QUALITY_INFO_FIELDS = [
     'qualified_attribution'
 ]
 
+DATASET_ADDITIONAL_INFO_FIELDS = [
+]
+
+# resource include fields
 RESOURCE_INCLUDE_FIELDS = {
     'access_url': 'access_url',
     'resource_hvd_applicable_legislation': 'resource_hvd_applicable_legislation',
@@ -201,6 +204,8 @@ DATASERVICE_QUALITY_INFO_FIELDS = [
     'license_id'
 ]
 
+DATASERVICE_ADDITIONAL_INFO_FIELDS = [
+]
 
 EUROPEAN_PREFIX = 'http://publications.europa.eu/resource/authority/'
 INSPIRE_PREFIX = 'http://inspire.ec.europa.eu/'
@@ -234,3 +239,73 @@ KEY_EXTRA_DATASET_HVD = 'hvd'
 UNDEFINED_FORMAT_LABEL = 'undefined'
 
 REQUEST_PARAM_DATASERVICE = '+dataset_type:dataservice'
+
+# Key initiatives
+HIGHTLIGHTED_INITIATIVES = 'hightlighted_initiatives'
+KEY_INITIATIVE_TITULO = 'titulo'
+KEY_INITIATIVE_URL = 'url'
+KEY_INITIATIVE_TITULO_INTERNO = 'titulo_interno'
+KEY_INITIATIVE_TITULO_INTERNO_LANGUAGES = 'titulo_interno_languages'
+AI_HOMEPAGE = 'ai_homepage'
+AI_HAS_KEY_INITIATIVE_CANDIDATE = 'ai_has_key_initiative_candidate'
+KEY_INITIATIVE_FIELDS = [
+    KEY_INITIATIVE_TITULO,
+    KEY_INITIATIVE_URL,
+    KEY_INITIATIVE_TITULO_INTERNO,
+    KEY_INITIATIVE_TITULO_INTERNO_LANGUAGES
+]
+
+# Editorial notes
+KEY_EXTRA_PACKAGE_EDITORIAL_NOTE = 'editorial_note'
+
+PACKAGE_TYPE_DATASET = 'dataset'
+PACKAGE_TYPE_DATASERVICE = 'dataservice'
+
+EDITORIAL_NOTE_NTI = 'ES_NTI'
+EDITORIAL_NOTE_DCAT_AP_ES = 'ES_DCAT-AP-ES'
+EDITORIAL_NOTE_PROTEGIDO = 'ES_PROTEGIDO'
+EDITORIAL_NOTE_HVD  = 'ES_HVD'
+EDITORIAL_NOTE_UNKNOWN = 'UNKNOWN'
+
+EDITORIAL_CLASSES = {
+    EDITORIAL_NOTE_HVD: 'hvd',
+    EDITORIAL_NOTE_NTI: 'nti',
+    EDITORIAL_NOTE_DCAT_AP_ES: 'standard',
+    EDITORIAL_NOTE_PROTEGIDO: 'protected',
+}
+
+EDITORIAL_ALTS = {
+    EDITORIAL_NOTE_HVD: {
+        PACKAGE_TYPE_DATASET: 'HVD DATASET',
+        PACKAGE_TYPE_DATASERVICE: 'HVD DATASERVICE',
+    },
+    EDITORIAL_NOTE_NTI: {
+        PACKAGE_TYPE_DATASET: 'NTI DATASET',
+    },
+    EDITORIAL_NOTE_PROTEGIDO: {
+        PACKAGE_TYPE_DATASET: 'PROTECTED DATASET',
+        PACKAGE_TYPE_DATASERVICE: 'PROTECTED DATASERVICE',
+    },
+    EDITORIAL_NOTE_DCAT_AP_ES: {
+        PACKAGE_TYPE_DATASET: 'DCAT-AP-ES DATASET',
+        PACKAGE_TYPE_DATASERVICE: 'DCAT-AP-ES DATASERVICE',
+    },
+}
+
+EDITORIAL_ICONS = {
+    EDITORIAL_NOTE_HVD: {
+        PACKAGE_TYPE_DATASET: 'hvd-dataset.svg',
+        PACKAGE_TYPE_DATASERVICE: 'hvd-dataservice.svg',
+    },
+    EDITORIAL_NOTE_NTI: {
+        PACKAGE_TYPE_DATASET: 'nti-dataset.svg',
+    },
+    EDITORIAL_NOTE_PROTEGIDO: {
+        PACKAGE_TYPE_DATASET: 'protected-dataset.svg',
+        PACKAGE_TYPE_DATASERVICE: 'protected-dataservice.svg',
+    },
+    EDITORIAL_NOTE_DCAT_AP_ES: {
+        PACKAGE_TYPE_DATASET: 'dcatapes-dataset.svg',
+        PACKAGE_TYPE_DATASERVICE: 'dcatapes-dataservice.svg',
+    },
+}
